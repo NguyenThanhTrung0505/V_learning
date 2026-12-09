@@ -10,12 +10,17 @@ import CourseDetailPage from "./pages/CourseDetailPage";
 import BlogPage from "./pages/BlogPage";
 import EventPage from "./pages/EventPage";
 import AboutPage from "./pages/AboutPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 
 function App() {
     return (
         <Routes>
             <Route path="/auth" element={<AuthLayout />}>
                 <Route path="login" element={<LoginPage />} />
+                <Route
+                    path="forgot-password"
+                    element={<ForgotPasswordPage />}
+                />
             </Route>
             <Route path="/" element={<MainLayout />}>
                 <Route index element={<HomePage />} />

@@ -1,20 +1,94 @@
 import "../styles/login.scss";
-import { Card, Form, Input, Button, Select } from "antd";
+import { Card, Input, Button, Select } from "antd";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { toast } from "react-toastify";
+
 const LoginPage = () => {
     const navigate = useNavigate();
     const [isSignUp, setIsSignUp] = useState(false);
+    const loginFormik = useFormik({
+        initialValues: {
+            taiKhoan: "",
+            matKhau: "",
+        },
+        validationSchema: Yup.object({
+            taiKhoan: Yup.string().required("Vui lòng nhập tài khoản!"),
+            matKhau: Yup.string().required("Vui lòng nhập mật khẩu!"),
+        }),
+        onSubmit: async (values, { setSubmitting }) => {
+            try {
+                console.log("Dữ liệu Đăng nhập:", values);
+                // TODO: Gọi API đăng nhập thực tế tại đây
+                // const res = await authService.login(values);
 
-    const onFinishLogin = (values) => {
-        console.log("Dữ liệu Đăng nhập:", values);
-        // Gọi API đăng nhập tại đây
-    };
+                toast.success("Đăng nhập thành công!");
 
-    const onFinishRegister = (values) => {
-        console.log("Dữ liệu Đăng ký:", values);
-        // Gọi API đăng ký tại đây
-    };
+                setTimeout(() => {
+                    navigate("/");
+                }, 1500);
+            } catch (error) {
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Tài khoản hoặc mật khẩu không chính xác!",
+                );
+            } finally {
+                setSubmitting(false);
+            }
+        },
+    });
+
+    const registerFormik = useFormik({
+        initialValues: {
+            taiKhoan: "",
+            hoTen: "",
+            matKhau: "",
+            email: "",
+            soDt: "",
+            maNhom: "GP01",
+        },
+        validationSchema: Yup.object({
+            taiKhoan: Yup.string()
+                .min(4, "Tài khoản phải có ít nhất 4 ký tự")
+                .required("Tài khoản không được để trống"),
+            hoTen: Yup.string().required("Họ tên không được để trống"),
+            matKhau: Yup.string()
+                .min(6, "Mật khẩu phải có ít nhất 6 ký tự")
+                .required("Mật khẩu không được để trống"),
+            email: Yup.string()
+                .email("Email không đúng định dạng!")
+                .required("Email không được để trống"),
+            soDt: Yup.string()
+                .matches(
+                    /^[0-9]{10,11}$/,
+                    "Số điện thoại phải gồm 10-11 chữ số!",
+                )
+                .required("Số điện thoại không được để trống"),
+            maNhom: Yup.string().required("Vui lòng chọn mã nhóm"),
+        }),
+        onSubmit: async (values, { setSubmitting, resetForm }) => {
+            try {
+                console.log("Dữ liệu Đăng ký:", values);
+                // TODO: Gọi API đăng ký thực tế tại đây
+                // await authService.register(values);
+
+                toast.success("Đăng ký thành công! Vui lòng đăng nhập.");
+
+                resetForm();
+                setIsSignUp(false);
+            } catch (error) {
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Đăng ký thất bại. Tài khoản hoặc email đã tồn tại!",
+                );
+            } finally {
+                setSubmitting(false);
+            }
+        },
+    });
+
     return (
         <div className="bg-login min-h-screen flex items-center justify-center p-4">
             <div className="bg-shape-pink"></div>
@@ -34,108 +108,142 @@ const LoginPage = () => {
                             ĐĂNG KÝ
                         </h1>
 
-                        <Form
-                            name="register_form"
-                            onFinish={onFinishRegister}
-                            layout="vertical"
+                        <form
+                            onSubmit={registerFormik.handleSubmit}
                             className="w-full max-w-xs"
-                            initialValues={{ maNhom: "GP01" }}
                             autoComplete="off"
                         >
-                            <Form.Item
-                                name="taiKhoan"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message:
-                                            "Tài khoản không được để trống",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
+                            <div className="mb-3">
                                 <Input
+                                    name="taiKhoan"
                                     placeholder="Tài khoản"
                                     className="custom-input"
+                                    value={registerFormik.values.taiKhoan}
+                                    onChange={registerFormik.handleChange}
+                                    onBlur={registerFormik.handleBlur}
+                                    status={
+                                        registerFormik.touched.taiKhoan &&
+                                        registerFormik.errors.taiKhoan
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
+                                {registerFormik.touched.taiKhoan &&
+                                    registerFormik.errors.taiKhoan && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {registerFormik.errors.taiKhoan}
+                                        </p>
+                                    )}
+                            </div>
 
-                            <Form.Item
-                                name="hoTen"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Họ tên không được để trống",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
+                            <div className="mb-3">
                                 <Input
+                                    name="hoTen"
                                     placeholder="Họ tên"
                                     className="custom-input"
+                                    value={registerFormik.values.hoTen}
+                                    onChange={registerFormik.handleChange}
+                                    onBlur={registerFormik.handleBlur}
+                                    status={
+                                        registerFormik.touched.hoTen &&
+                                        registerFormik.errors.hoTen
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
+                                {registerFormik.touched.hoTen &&
+                                    registerFormik.errors.hoTen && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {registerFormik.errors.hoTen}
+                                        </p>
+                                    )}
+                            </div>
 
-                            <Form.Item
-                                name="matKhau"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Mật khẩu không được để trống",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
+                            <div className="mb-3">
                                 <Input.Password
+                                    name="matKhau"
                                     placeholder="Mật khẩu"
                                     className="custom-input"
+                                    value={registerFormik.values.matKhau}
+                                    onChange={registerFormik.handleChange}
+                                    onBlur={registerFormik.handleBlur}
+                                    status={
+                                        registerFormik.touched.matKhau &&
+                                        registerFormik.errors.matKhau
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
+                                {registerFormik.touched.matKhau &&
+                                    registerFormik.errors.matKhau && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {registerFormik.errors.matKhau}
+                                        </p>
+                                    )}
+                            </div>
 
-                            <Form.Item
-                                name="email"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Email không được để trống",
-                                    },
-                                    {
-                                        type: "email",
-                                        message: "Email không đúng định dạng!",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
+                            <div className="mb-3">
                                 <Input
+                                    name="email"
                                     placeholder="Email"
                                     className="custom-input"
+                                    value={registerFormik.values.email}
+                                    onChange={registerFormik.handleChange}
+                                    onBlur={registerFormik.handleBlur}
+                                    status={
+                                        registerFormik.touched.email &&
+                                        registerFormik.errors.email
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
+                                {registerFormik.touched.email &&
+                                    registerFormik.errors.email && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {registerFormik.errors.email}
+                                        </p>
+                                    )}
+                            </div>
 
-                            <Form.Item
-                                name="soDt"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message:
-                                            "Số điện thoại không được để trống",
-                                    },
-                                    {
-                                        pattern: /^[0-9]+$/,
-                                        message:
-                                            "Số điện thoại chỉ chứa chữ số!",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
+                            <div className="mb-3">
                                 <Input
+                                    name="soDt"
                                     placeholder="Số điện thoại"
                                     className="custom-input"
+                                    value={registerFormik.values.soDt}
+                                    onChange={registerFormik.handleChange}
+                                    onBlur={registerFormik.handleBlur}
+                                    status={
+                                        registerFormik.touched.soDt &&
+                                        registerFormik.errors.soDt
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
+                                {registerFormik.touched.soDt &&
+                                    registerFormik.errors.soDt && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {registerFormik.errors.soDt}
+                                        </p>
+                                    )}
+                            </div>
 
-                            <Form.Item name="maNhom" className="mb-4">
+                            <div className="mb-4">
                                 <Select
                                     className="custom-select w-full"
+                                    value={registerFormik.values.maNhom}
+                                    onChange={(value) =>
+                                        registerFormik.setFieldValue(
+                                            "maNhom",
+                                            value,
+                                        )
+                                    }
+                                    onBlur={() =>
+                                        registerFormik.setFieldTouched(
+                                            "maNhom",
+                                            true,
+                                        )
+                                    }
                                     options={[
                                         { value: "GP01", label: "GP01" },
                                         { value: "GP02", label: "GP02" },
@@ -144,18 +252,19 @@ const LoginPage = () => {
                                         { value: "GP05", label: "GP05" },
                                     ]}
                                 />
-                            </Form.Item>
+                            </div>
 
-                            <Form.Item className="mb-0 text-center">
+                            <div className="mb-0 text-center">
                                 <Button
                                     type="primary"
                                     htmlType="submit"
+                                    loading={registerFormik.isSubmitting}
                                     className="btn-auth-submit"
                                 >
                                     ĐĂNG KÝ
                                 </Button>
-                            </Form.Item>
-                        </Form>
+                            </div>
+                        </form>
 
                         <p className="md:hidden text-xs mt-4 text-gray-600">
                             Đã có tài khoản?{" "}
@@ -176,65 +285,79 @@ const LoginPage = () => {
                             hoặc sử dụng tài khoản đã đăng ký của bạn
                         </p>
 
-                        <Form
-                            name="login_form"
-                            onFinish={onFinishLogin}
-                            layout="vertical"
+                        <form
+                            onSubmit={loginFormik.handleSubmit}
                             className="w-full max-w-xs"
                             autoComplete="off"
                         >
-                            <Form.Item
-                                name="taiKhoan"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Vui lòng nhập tài khoản!",
-                                    },
-                                ]}
-                                className="mb-4"
-                            >
+                            <div className="mb-4">
                                 <Input
+                                    name="taiKhoan"
                                     placeholder="Tài khoản"
                                     className="custom-input"
+                                    value={loginFormik.values.taiKhoan}
+                                    onChange={loginFormik.handleChange}
+                                    onBlur={loginFormik.handleBlur}
+                                    status={
+                                        loginFormik.touched.taiKhoan &&
+                                        loginFormik.errors.taiKhoan
+                                            ? "error"
+                                            : ""
+                                    }
                                 />
-                            </Form.Item>
-
-                            <Form.Item
-                                name="matKhau"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Vui lòng nhập mật khẩu!",
-                                    },
-                                ]}
-                                className="mb-3"
-                            >
-                                <Input.Password
-                                    placeholder="Mật khẩu"
-                                    className="custom-input"
-                                />
-                            </Form.Item>
-
-                            <div className="text-center mb-5">
-                                <a
-                                    href="#forgot"
-                                    onClick={(e) => e.preventDefault()}
-                                    className="text-xs text-[#41b294] hover:underline"
-                                >
-                                    Quên mật khẩu?
-                                </a>
+                                {loginFormik.touched.taiKhoan &&
+                                    loginFormik.errors.taiKhoan && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {loginFormik.errors.taiKhoan}
+                                        </p>
+                                    )}
                             </div>
 
-                            <Form.Item className="mb-0 text-center">
+                            <div className="mb-3">
+                                <Input.Password
+                                    name="matKhau"
+                                    placeholder="Mật khẩu"
+                                    className="custom-input"
+                                    value={loginFormik.values.matKhau}
+                                    onChange={loginFormik.handleChange}
+                                    onBlur={loginFormik.handleBlur}
+                                    status={
+                                        loginFormik.touched.matKhau &&
+                                        loginFormik.errors.matKhau
+                                            ? "error"
+                                            : ""
+                                    }
+                                />
+                                {loginFormik.touched.matKhau &&
+                                    loginFormik.errors.matKhau && (
+                                        <p className="text-red-500 text-xs mt-1">
+                                            {loginFormik.errors.matKhau}
+                                        </p>
+                                    )}
+                            </div>
+
+                            <div className="text-center mb-5">
+                                <span
+                                    onClick={() =>
+                                        navigate("/auth/forgot-password")
+                                    }
+                                    className="text-xs text-[#41b294] hover:underline cursor-pointer"
+                                >
+                                    Quên mật khẩu?
+                                </span>
+                            </div>
+
+                            <div className="mb-0 text-center">
                                 <Button
                                     type="primary"
                                     htmlType="submit"
+                                    loading={loginFormik.isSubmitting}
                                     className="btn-auth-submit"
                                 >
                                     ĐĂNG NHẬP
                                 </Button>
-                            </Form.Item>
-                        </Form>
+                            </div>
+                        </form>
 
                         <p className="md:hidden text-xs mt-4 text-gray-600">
                             Chưa có tài khoản?{" "}
