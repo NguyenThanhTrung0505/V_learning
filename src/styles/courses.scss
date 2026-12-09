@@ -1,0 +1,85 @@
+@use "./main" as *;
+
+.courses-page {
+    .courses-banner {
+        background-color: #ffd60a;
+    }
+
+    .stat-box {
+        transition: transform 0.25s ease;
+
+        &:hover {
+            transform: translateY(-3px);
+            z-index: 2;
+        }
+    }
+
+    .courses-pagination {
+        .ant-pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ant-pagination-item,
+        .ant-pagination-prev,
+        .ant-pagination-next {
+            border: 1.5px solid #65ab99 !important;
+            border-radius: 5px !important;
+            min-width: 34px;
+            height: 34px;
+            line-height: 31px;
+            font-weight: 600;
+            font-size: 13px;
+            background-color: $colorWhite;
+            transition: all 0.25s ease;
+
+            a,
+            span {
+                color: $colorText !important;
+                padding: 0 8px;
+                display: block;
+            }
+
+            &:hover {
+                background-color: $colorGlobal !important;
+                border-color: $colorGlobal !important;
+
+                a,
+                span {
+                    color: $colorWhite !important;
+                }
+            }
+        }
+
+        .ant-pagination-item-active {
+            background-color: #65ab99 !important;
+            border-color: #65ab99 !important;
+
+            a {
+                color: $colorWhite !important;
+            }
+        }
+
+        .ant-pagination-disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+
+            &:hover {
+                background-color: $colorWhite !important;
+                border-color: #65ab99 !important;
+
+                span {
+                    color: $colorText !important;
+                }
+            }
+        }
+    }
+}
+
+.stikerCard {
+    background-color: $colorGlobal;
+    color: $colorWhite;
+    padding: 4px 12px;
+    text-transform: none;
+}

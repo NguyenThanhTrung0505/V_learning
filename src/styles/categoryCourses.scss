@@ -1,0 +1,123 @@
+@use "./main" as *;
+
+// Style riêng cho CategoryCoursesPage (bọc trong .courses-page)
+.courses-page {
+    // ---------- Ribbon "YÊU THÍCH" ----------
+    .ribbon-favorite {
+        position: absolute;
+        top: 10px;
+        left: -6px;
+        z-index: 15;
+        background-color: #e53935;
+        color: $colorWhite;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 12px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            border-top: 5px solid #991b1b;
+            border-left: 6px solid transparent;
+        }
+    }
+
+    // ---------- Nhãn danh mục trên card ----------
+    .stikerCard {
+        background-color: $colorGlobal;
+        color: $colorWhite;
+        padding: 4px 12px;
+        text-transform: none;
+    }
+
+    // ---------- Link bao quanh card ----------
+    .course-link {
+        position: relative;
+        z-index: 1;
+
+        &:hover {
+            z-index: 50;
+        }
+
+        // Cột thứ 4: popup mở sang bên trái
+        &:nth-child(4n) .course-popover {
+            left: auto;
+            right: 100%;
+            padding-left: 0;
+            padding-right: 14px;
+
+            &__box::before {
+                left: auto;
+                right: -26px;
+                border-right-color: transparent;
+                border-left-color: $colorWhite;
+            }
+        }
+    }
+
+    // ---------- Card + popup hover ----------
+    .course-card {
+        position: relative;
+
+        .course-popover {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 340px;
+            padding-left: 14px;
+            transform: translateY(-50%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                opacity 0.25s ease,
+                visibility 0.25s ease;
+            text-align: left;
+            cursor: pointer;
+
+            &__box {
+                position: relative;
+                background: $colorWhite;
+                padding: 24px 28px;
+                box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    top: 50%;
+                    left: -26px;
+                    transform: translateY(-50%);
+                    border: 14px solid transparent;
+                    border-right-color: $colorWhite;
+                }
+            }
+
+            &__btn {
+                display: block;
+                width: 100%;
+                padding: 16px 0;
+                background: #6db09a;
+                color: $colorWhite;
+                font-size: 16px;
+                font-weight: 500;
+                text-align: center;
+                transition: background 0.3s ease;
+            }
+        }
+
+        @media (hover: hover) and (min-width: 1024px) {
+            &:hover .course-popover {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            &:hover .course-popover__btn {
+                background: $colorGlobal;
+            }
+        }
+    }
+}

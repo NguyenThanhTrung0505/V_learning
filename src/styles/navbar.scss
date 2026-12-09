@@ -1,0 +1,127 @@
+@use "./main" as *;
+
+.navbar-wrapper {
+    .search-box {
+        background-color: #f4f4f4;
+        border-radius: 6px;
+        padding: 0 12px;
+        height: 40px;
+        width: 220px;
+        border: 1px solid transparent;
+        transition: all 0.25s ease;
+
+        &:focus-within {
+            border-color: $colorGlobal;
+            background-color: $colorWhite;
+        }
+
+        .search-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: $colorText;
+
+            &::placeholder {
+                color: #7a7a7a;
+            }
+        }
+
+        .search-btn {
+            background: transparent;
+            border: none;
+            color: $colorText;
+            font-size: 15px;
+            cursor: pointer;
+            padding-left: 6px;
+            transition: color 0.25s ease;
+
+            &:hover {
+                color: $colorGlobal;
+            }
+        }
+    }
+
+    .nav-menu {
+        .nav-item {
+            position: relative;
+
+            .nav-link {
+                font-size: 15px;
+                font-weight: 500;
+                color: $colorText;
+                letter-spacing: 0.2px;
+                transition: color 0.25s ease;
+                white-space: nowrap;
+
+                &:hover,
+                &.active {
+                    color: $colorGlobal;
+                }
+
+                &.active-category {
+                    color: #5ca693;
+                    &:hover {
+                        color: $colorGlobal;
+                    }
+                }
+            }
+
+            &.dropdown-parent {
+                .dropdown-menu {
+                    position: absolute;
+                    top: 100%;
+                    left: 0;
+                    min-width: 230px;
+                    background-color: rgba(139, 179, 170, 0.92);
+                    backdrop-filter: blur(4px);
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+                    opacity: 0;
+                    visibility: hidden;
+                    transform: translateY(10px);
+                    transition: all 0.28s ease;
+                    z-index: 60;
+
+                    .dropdown-item {
+                        display: block;
+                        padding: 12px 18px;
+                        font-size: 14px;
+                        font-weight: 500;
+                        color: $colorText;
+                        transition: all 0.25s ease;
+
+                        &:hover {
+                            background-color: $colorGlobal;
+                            color: $colorWhite;
+                            padding-left: 24px;
+                        }
+                    }
+                }
+
+                &:hover .dropdown-menu {
+                    opacity: 1;
+                    visibility: visible;
+                    transform: translateY(0);
+                }
+            }
+        }
+    }
+
+    .btn-login-nav {
+        background-color: #ebc25b;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 2px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            background-color: $colorSPrimary;
+            color: $colorWhite;
+        }
+    }
+}

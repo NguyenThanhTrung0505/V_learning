@@ -2,6 +2,14 @@ import { Route, Routes } from "react-router-dom";
 import AuthLayout from "./components/Layouts/AuthLayout";
 import MainLayout from "./components/Layouts/MainLayout";
 import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
+import NotFoundPage from "./pages/NotFoundPage";
+import CoursesPage from "./pages/CoursesPage";
+import CategoryCoursesPage from "./pages/CategoryCoursesPage";
+import CourseDetailPage from "./pages/CourseDetailPage";
+import BlogPage from "./pages/BlogPage";
+import EventPage from "./pages/EventPage";
+import AboutPage from "./pages/AboutPage";
 
 function App() {
     return (
@@ -9,7 +17,22 @@ function App() {
             <Route path="/auth" element={<AuthLayout />}>
                 <Route path="login" element={<LoginPage />} />
             </Route>
-            <Route path="/" element={<MainLayout />}></Route>
+            <Route path="/" element={<MainLayout />}>
+                <Route index element={<HomePage />} />
+                <Route path="khoa-hoc" element={<CoursesPage />} />
+                <Route
+                    path="/danh-muc/:maDanhMuc"
+                    element={<CategoryCoursesPage />}
+                />
+                <Route
+                    path="/chi-tiet/:maKhoaHoc"
+                    element={<CourseDetailPage />}
+                />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/su-kien" element={<EventPage />} />
+                <Route path="/thong-tin" element={<AboutPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
 }

@@ -1,0 +1,65 @@
+@use "./main" as *;
+
+.blog-page {
+    .blog-banner {
+        background-color: #ffd60a;
+    }
+
+    // Nút XEM THÊM màu vàng kế thừa .btnGlobal
+    .btn-read-more {
+        background-color: #ebc25b;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+
+        &:hover {
+            background-color: $colorSPrimary;
+            color: $colorWhite;
+        }
+    }
+
+    // Khung Sidebar bên phải có viền top xanh ngọc 3px
+    .sidebar-box {
+        background-color: $colorWhite;
+        border: 1px solid #e5e7eb;
+        border-top: 3px solid $colorGlobal;
+
+        &__header {
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: $colorText;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    }
+
+    // Danh sách chủ đề đề xuất
+    .sidebar-topic-list {
+        li {
+            border-bottom: 1px solid #f3f4f6;
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+
+        .topic-btn {
+            padding: 11px 18px;
+            font-size: 14px;
+            color: #8c8c8c;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+
+            &:hover,
+            &.active {
+                color: $colorGlobal;
+                background-color: #f9fafb;
+                padding-left: 24px;
+                font-weight: 500;
+            }
+        }
+    }
+}

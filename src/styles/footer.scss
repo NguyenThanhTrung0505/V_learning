@@ -1,0 +1,145 @@
+@use "./main" as *;
+
+.footer-wrapper {
+    background-color: $colorbg;
+    color: $colorText;
+    .footer-logo {
+        position: relative;
+        text-shadow: 2px 3px 6px rgba(65, 178, 148, 0.45);
+        transition: transform 0.3s ease;
+
+        &:hover {
+            transform: scale(1.03);
+        }
+
+        .logo-v {
+            font-size: 38px;
+            font-weight: 900;
+            color: #65ab99;
+            line-height: 1;
+            margin-right: 2px;
+        }
+
+        .logo-text {
+            position: relative;
+            font-size: 22px;
+            font-weight: 800;
+            color: $colorText;
+            letter-spacing: -0.3px;
+
+            .logo-icon {
+                position: absolute;
+                top: -5px;
+                right: 2px;
+                font-size: 20px;
+                color: $colorText;
+            }
+        }
+    }
+
+    .contact-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: #65ab99;
+        color: $colorWhite;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+            transform: translateY(-2px);
+        }
+    }
+
+    .footer-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: $colorText;
+        margin-bottom: 16px;
+    }
+
+    .footer-links {
+        li a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: $colorText;
+            transition: all 0.3s ease;
+
+            .link-arrow {
+                font-size: 11px;
+            }
+
+            &:hover {
+                color: $colorGlobal;
+                transform: translateX(4px);
+            }
+        }
+    }
+
+    .footer-input {
+        margin-top: 0.5rem;
+        width: 100%;
+        height: 40px;
+        padding: 0 14px;
+        background-color: transparent;
+        border: 1.5px solid #65ab99;
+        border-radius: 7px;
+        font-size: 14px;
+        color: $colorText;
+        outline: none;
+        transition: all 0.25s ease;
+
+        &::placeholder {
+            color: #8c8c8c;
+        }
+
+        &:focus {
+            border-color: $colorGlobal;
+            background-color: $colorWhite;
+            box-shadow: 0 0 0 2px rgba(65, 178, 148, 0.15);
+        }
+    }
+
+    .btn-consult {
+        background-color: #ebc25b;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            background-color: $colorSPrimary;
+        }
+    }
+
+    .footer-bottom {
+        border-top: 1px solid #d5d9dc;
+        padding: 1rem 3rem;
+
+        .social-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #65ab99;
+            color: $colorWhite;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.3s ease;
+
+            &:hover {
+                background-color: $colorGlobal;
+                transform: translateY(-2px);
+            }
+        }
+    }
+}
