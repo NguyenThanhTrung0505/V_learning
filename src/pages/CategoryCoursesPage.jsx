@@ -12,6 +12,8 @@ import {
 import "../styles/categoryCourses.scss";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
 import defaultCourseImg from "../assets/images/002-hourglass.548810be.png";
+import { toast } from "react-toastify";
+import courseApi from "../services/courseApi";
 
 const CATEGORY_MAP = {
     BackEnd: "LẬP TRÌNH BACKEND",
@@ -32,20 +34,27 @@ const CategoryCoursesPage = () => {
         "DANH MỤC KHÓA HỌC";
 
     useEffect(() => {
-        // Khi tích hợp API CyberSoft, gọi API tại đây theo `maDanhMuc`:
-        // GET /api/QuanLyKhoaHoc/LayKhoaHocTheoDanhMuc?maDanhMuc=${maDanhMuc}&MaNhom=GP01
-
-        // Dữ liệu mẫu hiển thị giao diện theo đúng danh mục đang chọn
-        const mockCourses = Array.from({ length: 16 }, (_, index) => ({
-            id: `${maDanhMuc}-${index + 1}`,
-            tag: tenDanhMuc,
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourseImg,
-            instructor: "Elon Musk",
-            isFavorite: true,
-        }));
-
-        setCourses(mockCourses);
+        const getCourses = async () => {
+            try {
+                const res = await courseApi.layKhoaHocTheoDanhMuc(maDanhMuc);
+                setCourses(
+                    res.data.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc,
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourseImg,
+                            instructor: data.nguoiTao.hoTen,
+                            isFavorite: true,
+                        };
+                    }),
+                );
+            } catch (error) {
+                console.error(error);
+                toast.error(error);
+            }
+        };
+        getCourses();
     }, [maDanhMuc, tenDanhMuc]);
 
     const renderReferenceCard = (course) => (
@@ -135,7 +144,6 @@ const CategoryCoursesPage = () => {
                     </div>
                 </div>
 
-                {/* Popup hover: dán lại khối .course-popover cũ vào đây */}
                 <div className="course-popover">
                     <div className="course-popover__box">
                         <div className="flex items-center gap-3 mb-5">
@@ -193,7 +201,6 @@ const CategoryCoursesPage = () => {
 
     return (
         <div className="courses-page">
-            {/* ==================== 1. BANNER TIÊU ĐỀ DANH MỤC ==================== */}
             <section className="courses-banner">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                     <h1 className="text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
@@ -205,9 +212,7 @@ const CategoryCoursesPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. NHÃN DANH MỤC & LƯỚI KHÓA HỌC ==================== */}
             <section className="courses-section max-w-7xl mx-auto px-6 md:px-10 pt-8 pb-14">
-                {/* Pill viền bo tròn hiển thị tên danh mục đang chọn */}
                 <div className="mb-8">
                     <div className="category-badge inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-gray-300 bg-white shadow-2xs">
                         <FontAwesomeIcon

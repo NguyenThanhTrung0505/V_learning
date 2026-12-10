@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pagination } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,13 +17,17 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/courses.scss";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
-import defaultCourseImg from "../assets/images/002-hourglass.548810be.png";
+import { toast } from "react-toastify";
+import courseApi from "../services/courseApi";
 
 const CoursesPage = () => {
+    const defaultCourse =
+        "https://ectimes.wordpress.com/wp-content/uploads/2019/03/cac-ngon-ngu-lap-trinh-pho-bien-2.jpg";
     const [currentPage, setCurrentPage] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
     const pageSize = 12;
+    const [coursesList, setCoursesList] = useState([]);
 
-    // 6 ô thống kê phía trên
     const courseStats = [
         {
             id: 1,
@@ -69,21 +73,34 @@ const CoursesPage = () => {
         },
     ];
 
-    // Dữ liệu mẫu danh sách khóa học (bạn thay bằng state gọi API phân trang)
-    const coursesList = Array.from({ length: 245 }, (_, index) => ({
-        id: index + 1,
-        tag: index % 2 === 0 ? "Lập trình web" : "Javascript nâng cao 101",
-        title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-        img: defaultCourseImg,
-        instructor: "Elon Musk",
-        isFavorite: false,
-    }));
-
-    // Cắt dữ liệu theo trang hiện tại (12 khóa / trang)
-    const paginatedCourses = coursesList.slice(
-        (currentPage - 1) * pageSize,
-        currentPage * pageSize,
-    );
+    useEffect(() => {
+        const getCourse = async () => {
+            try {
+                const res = await courseApi.layDanhSachKhoaHocPhanTrang(
+                    "",
+                    currentPage,
+                    pageSize,
+                );
+                setTotalCount(res.data.totalCount);
+                setCoursesList(
+                    res.data.items.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc ?? "Khóa học",
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourse,
+                            instructor: data.nguoiTao.hoTen,
+                            isFavorite: false,
+                        };
+                    }),
+                );
+            } catch (error) {
+                console.error(error);
+                toast.error("Lỗi lấy khóa học");
+            }
+        };
+        getCourse();
+    }, [currentPage]);
 
     const handlePageChange = (page) => {
         setCurrentPage(page);
@@ -213,7 +230,6 @@ const CoursesPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. 6 KHỐI THỐNG KÊ NGANG ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-6">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
                     {courseStats.map((stat) => (
@@ -237,7 +253,6 @@ const CoursesPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 3. LƯỚI DANH SÁCH KHÓA HỌC ==================== */}
             <section className="courses-section max-w-7xl mx-auto px-6 md:px-10 py-6">
                 <h2
                     className="flex items-center gap-2 text-base font-bold text-[#252525] mb-6"
@@ -251,15 +266,14 @@ const CoursesPage = () => {
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6">
-                    {paginatedCourses.map(renderCourseCard)}
+                    {coursesList.map(renderCourseCard)}
                 </div>
 
-                {/* ==================== 4. PHÂN TRANG (PAGINATION) ==================== */}
                 <div className="courses-pagination flex justify-center mt-12 mb-6">
                     <Pagination
                         current={currentPage}
                         pageSize={pageSize}
-                        total={coursesList.length}
+                        total={totalCount}
                         onChange={handlePageChange}
                         showSizeChanger={false}
                         itemRender={(page, type, originalElement) => {

@@ -18,7 +18,6 @@ const courseApi = {
         });
     },
 
-    // 3. Lấy khóa học theo danh mục
     layKhoaHocTheoDanhMuc: (maDanhMuc, maNhom = "GP01") => {
         return api.get("/QuanLyKhoaHoc/LayKhoaHocTheoDanhMuc", {
             params: {
@@ -28,7 +27,6 @@ const courseApi = {
         });
     },
 
-    // 4. Lấy danh sách khóa học phân trang
     layDanhSachKhoaHocPhanTrang: (
         tenKhoaHoc = "",
         page = 1,
@@ -45,7 +43,6 @@ const courseApi = {
         });
     },
 
-    // 5. Lấy thông tin chi tiết khóa học
     layThongTinKhoaHoc: (maKhoaHoc) => {
         return api.get("/QuanLyKhoaHoc/LayThongTinKhoaHoc", {
             params: { maKhoaHoc },
@@ -83,15 +80,11 @@ const courseApi = {
         return api.post("/QuanLyKhoaHoc/GhiDanhKhoaHoc", data);
     },
 
-    // 11. Đăng ký khóa học (Học viên tự đăng ký)
     dangKyKhoaHoc: (data) => {
-        // data: { maKhoaHoc, taiKhoan }
         return api.post("/QuanLyKhoaHoc/DangKyKhoaHoc", data);
     },
 
-    // 12. Hủy ghi danh
     huyGhiDanh: (data) => {
-        // data: { maKhoaHoc, taiKhoan }
         return api.post("/QuanLyKhoaHoc/HuyGhiDanh", data);
     },
 

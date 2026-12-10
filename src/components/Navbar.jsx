@@ -11,10 +11,8 @@ import logo from "../assets/logo.png";
 import "../styles/navbar.scss";
 import courseApi from "../services/courseApi";
 import { toast } from "react-toastify";
-
-// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH AVATAR ====================
-const defaultUserAvatar = ""; // Điền ảnh avatar người dùng trên Navbar
-// ======================================================================
+import defaultUserAvatar from "../assets/images/instrutor5.2e4bd1e6.jpg";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -23,8 +21,8 @@ const Navbar = () => {
     const [courseCategories, setCourseCategories] = useState([]);
     const navigate = useNavigate();
 
-    // Lấy thông tin user đã đăng nhập từ localStorage (hoặc Zustand store của bạn)
-    const userLogin = JSON.parse(localStorage.getItem("USER_LOGIN") || "null");
+    const user = useAuthStore((state) => state.user);
+    const logout = useAuthStore((state) => state.logout);
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -65,8 +63,7 @@ const Navbar = () => {
     };
 
     const handleLogout = () => {
-        localStorage.removeItem("USER_LOGIN");
-        localStorage.removeItem("ACCESS_TOKEN");
+        logout();
         toast.success("Đăng xuất thành công!");
         navigate("/auth/login");
     };
@@ -179,38 +176,39 @@ const Navbar = () => {
 
                     {/* CỤM BÊN PHẢI: HIỂN THỊ AVATAR NẾU ĐÃ LOGIN, NGƯỢC LẠI HIỆN NÚT ĐĂNG NHẬP */}
                     <div className="flex items-center gap-3">
-                        {userLogin ? (
+                        {user ? (
                             <div className="relative group flex items-center gap-2.5 cursor-pointer py-2">
                                 <Link
                                     to="/thong-tin-ca-nhan"
                                     className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#41b294] bg-gray-100 block shrink-0"
                                 >
                                     <img
-                                        src={
-                                            userLogin.avatar ||
-                                            defaultUserAvatar
-                                        }
-                                        alt={userLogin.hoTen || "User Avatar"}
+                                        src={user.avatar || defaultUserAvatar}
+                                        alt={user.hoTen || "User Avatar"}
                                         className="w-full h-full object-cover"
                                     />
                                 </Link>
 
-                                {/* Menu xổ xuống khi hover vào Avatar */}
                                 <div className="absolute right-0 top-full w-48 bg-white shadow-lg border border-gray-100 rounded-md py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                                     <Link
                                         to="/thong-tin-ca-nhan"
-                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#252525] hover:bg-[#41b294] hover:text-white transition-colors"
+                                        className="flex items-center justify-start gap-2.5 px-4 py-2.5 text-sm text-[#252525] hover:bg-[#41b294] hover:text-white transition-colors"
+                                        style={{ paddingLeft: "1rem" }}
                                     >
-                                        <FontAwesomeIcon icon={faUser} />
+                                        <FontAwesomeIcon
+                                            icon={faUser}
+                                            className="w-4 text-center"
+                                        />
                                         <span>Thông tin cá nhân</span>
                                     </Link>
                                     <button
                                         type="button"
                                         onClick={handleLogout}
-                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                        className="w-full flex items-center justify-start text-left gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                                     >
                                         <FontAwesomeIcon
                                             icon={faRightFromBracket}
+                                            className="w-4 text-center"
                                         />
                                         <span>Đăng xuất</span>
                                     </button>
@@ -302,7 +300,7 @@ const Navbar = () => {
                             >
                                 THÔNG TIN
                             </Link>
-                            {userLogin && (
+                            {user && (
                                 <Link
                                     to="/thong-tin-ca-nhan"
                                     onClick={() => setMobileMenuOpen(false)}

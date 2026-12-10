@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -18,31 +18,68 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/courseDetail.scss";
 import instructorAvatar from "../assets/images/instrutor5.2e4bd1e6.jpg";
-import courseThumbnail from "../assets/images/instrutor5.2e4bd1e6.jpg";
 import defaultCourse from "../assets/images/002-hourglass.548810be.png";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
+import { toast } from "react-toastify";
+import courseApi from "../services/courseApi";
 
 const CourseDetailPage = () => {
     const { maKhoaHoc } = useParams();
     const [couponCode, setCouponCode] = useState("");
+    const [courseInfo, setCourseInfo] = useState([]);
+    const [relatedCourses, setRelatedCourses] = useState([]);
 
-    // Dữ liệu chi tiết khóa học (thay bằng state gọi API theo maKhoaHoc)
-    const courseInfo = {
-        id: maKhoaHoc || "000123456",
-        tenKhoaHoc: "LẬP TRÌNH FRONT-END CHUYÊN NGHIỆP",
-        giangVien: "Robert Ngô Ngọc",
-        linhVuc: "Lập trình Full Stack",
-        danhGia: 3.5,
-        soLuongDanhGia: 100,
-        giaTien: "500.000",
-        ghiDanh: 10,
-        thoiGian: "18 giờ",
-        baiHoc: 10,
-        video: 14,
-        trinhDo: "người mới bắt đầu",
-        hinhAnh: courseThumbnail,
-        moTa: 'React.js là thư viện JavaScript phổ biến nhất mà bạn có thể sử dụng và tìm hiểu ngày nay để xây dựng giao diện người dùng hiện đại, phản ứng cho web. Khóa học này dạy bạn về React chuyên sâu, từ cơ bản, từng bước đi sâu vào tất cả các kiến thức cơ bản cốt lõi, khám phá rất nhiều ví dụ và cũng giới thiệu cho bạn các khái niệm nâng cao. Bạn sẽ nhận được tất cả lý thuyết, hàng tấn ví dụ và bản trình diễn, bài tập và bài tập cũng như vô số kiến thức quan trọng bị hầu hết các nguồn khác bỏ qua - sau cùng, có một lý do tại sao khóa học này lại rất lớn! Và trong trường hợp bạn thậm chí không biết tại sao bạn lại muốn học React và bạn chỉ ở đây vì một số quảng cáo hoặc "thuật toán" - đừng lo lắng: ReactJS là một công nghệ quan trọng với tư cách là một nhà phát triển web và trong khóa học này, tôi sẽ cũng giải thích TẠI SAO điều đó lại quan trọng!',
-    };
+    useEffect(() => {
+        const getCourseDetail = async () => {
+            try {
+                const res = await courseApi.layThongTinKhoaHoc(maKhoaHoc);
+                setCourseInfo({
+                    id: res.data.maKhoaHoc,
+                    tenKhoaHoc: res.data.tenKhoaHoc,
+                    giangVien: res.data.nguoiTao.hoTen,
+                    linhVuc: res.data.danhMucKhoaHoc.tenDanhMucKhoaHoc,
+                    danhGia: 3.5,
+                    soLuongDanhGia: 100,
+                    giaTien: "500.000",
+                    ghiDanh: 10,
+                    thoiGian: "18 giờ",
+                    baiHoc: 10,
+                    video: 14,
+                    trinhDo: "người mới bắt đầu",
+                    hinhAnh: res.data.hinhAnh,
+                    moTa: res.data.moTa,
+                });
+            } catch (error) {
+                console.error(error);
+                toast.error("Lỗi lấy chi tiết khóa học");
+            }
+        };
+        getCourseDetail();
+    }, [maKhoaHoc]);
+
+    useEffect(() => {
+        const getRelatedCourses = async () => {
+            try {
+                const res = await courseApi.layDanhSachKhoaHoc();
+                const data = res.data.slice(0, 4);
+                setRelatedCourses(
+                    data.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc,
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourse,
+                            isFavorite: true,
+                        };
+                    }),
+                );
+            } catch (error) {
+                console.error(error);
+                toast.error("Lấy khóa học không thành công");
+            }
+        };
+        getRelatedCourses();
+    }, []);
 
     const learningOutcomes = [
         "Xây dựng các ứng dụng web mạnh mẽ, nhanh chóng, thân thiện với người dùng và phản ứng nhanh",
@@ -106,45 +143,13 @@ const CourseDetailPage = () => {
         },
     ];
 
-    const relatedCourses = [
-        {
-            id: 1,
-            tag: "tofff",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 2,
-            tag: "Lập trình web",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 3,
-            tag: "Toánffff",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 4,
-            tag: "Lập trình web",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-    ];
-
-    const handleRegisterCourse = () => {
-        console.log(
-            "Đăng ký khóa học:",
-            courseInfo.id,
-            "Mã giảm giá:",
-            couponCode,
-        );
-        // Gọi API DangKyKhoaHoc tại đây
+    const handleRegisterCourse = async () => {
+        try {
+            await courseApi.dangKyKhoaHoc({ maKhoaHoc, taiKhoan });
+            toast.success("Đăng ký thành công");
+        } catch (error) {
+            toast.error("Đăng ký không thành công");
+        }
     };
 
     const renderReferenceCard = (course) => (
@@ -234,7 +239,6 @@ const CourseDetailPage = () => {
                     </div>
                 </div>
 
-                {/* Popup hover: dán lại khối .course-popover cũ vào đây */}
                 <div className="course-popover">
                     <div className="course-popover__box">
                         <div className="flex items-center gap-3 mb-5">
@@ -292,7 +296,6 @@ const CourseDetailPage = () => {
 
     return (
         <div className="course-detail-page">
-            {/* ==================== 1. BANNER TIÊU ĐỀ ==================== */}
             <section className="detail-banner">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                     <h1 className="text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
@@ -304,16 +307,13 @@ const CourseDetailPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. NỘI DUNG CHI TIẾT (2 CỘT) ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* CỘT TRÁI (8/12): THÔNG TIN + NHỮNG GÌ BẠN SẼ HỌC + NỘI DUNG KHÓA HỌC */}
                     <div className="lg:col-span-8">
                         <h2 className="text-2xl md:text-[26px] font-bold text-[#252525] uppercase mb-5">
                             {courseInfo.tenKhoaHoc}
                         </h2>
 
-                        {/* Hàng thông tin Giảng viên - Lĩnh vực - Đánh giá */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-6 border-b border-gray-200">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 shrink-0">
@@ -368,12 +368,10 @@ const CourseDetailPage = () => {
                             </div>
                         </div>
 
-                        {/* Đoạn văn mô tả khóa học */}
                         <p className="text-sm text-[#8c8c8c] leading-relaxed py-6 border-b border-gray-200 text-justify">
                             {courseInfo.moTa}
                         </p>
 
-                        {/* Những gì bạn sẽ học */}
                         <div className="py-6 border-b border-gray-200">
                             <h3 className="text-lg font-bold text-[#252525] mb-4">
                                 Những gì bạn sẽ học
@@ -396,7 +394,6 @@ const CourseDetailPage = () => {
                             </div>
                         </div>
 
-                        {/* Nội dung khóa học */}
                         <div className="pt-6">
                             <h3 className="text-lg font-bold text-[#252525] mb-5">
                                 Nội dung khóa học
@@ -408,7 +405,6 @@ const CourseDetailPage = () => {
                                         key={section.id}
                                         className="curriculum-block"
                                     >
-                                        {/* Thanh tiêu đề mục (MỤC 1, MỤC 2, MỤC 3) */}
                                         <div className="section-header flex items-center gap-3 px-4 py-3 mb-3">
                                             <span className="text-base font-medium text-[#252525] uppercase">
                                                 {section.title}
@@ -425,7 +421,6 @@ const CourseDetailPage = () => {
                                             Bài học
                                         </p>
 
-                                        {/* Danh sách các bài học bên trong mục */}
                                         <ul className="divide-y divide-gray-100">
                                             {section.lessons.map(
                                                 (lesson, lIdx) => (
@@ -465,10 +460,8 @@ const CourseDetailPage = () => {
                         </div>
                     </div>
 
-                    {/* CỘT PHẢI (4/12): CARD ĐĂNG KÝ KHÓA HỌC */}
                     <div className="lg:col-span-4">
                         <div className="detail-sidebar-card bg-white p-5">
-                            {/* Ảnh thumbnail khóa học */}
                             <div className="w-full h-56 bg-gray-100 overflow-hidden mb-5">
                                 <img
                                     src={courseInfo.hinhAnh}
@@ -477,7 +470,6 @@ const CourseDetailPage = () => {
                                 />
                             </div>
 
-                            {/* Giá tiền */}
                             <div className="flex items-center justify-end gap-1.5 text-xl font-bold text-[#252525] mb-4">
                                 <FontAwesomeIcon
                                     icon={faBolt}
@@ -489,7 +481,6 @@ const CourseDetailPage = () => {
                                 </span>
                             </div>
 
-                            {/* Nút ĐĂNG KÝ viền xanh */}
                             <button
                                 type="button"
                                 onClick={handleRegisterCourse}
@@ -498,7 +489,6 @@ const CourseDetailPage = () => {
                                 ĐĂNG KÝ
                             </button>
 
-                            {/* Thông số chi tiết khóa học */}
                             <ul className="sidebar-specs divide-y divide-gray-100 text-sm">
                                 <li className="flex items-center justify-between py-3">
                                     <span className="text-[#8c8c8c]">
@@ -566,7 +556,6 @@ const CourseDetailPage = () => {
                                 </li>
                             </ul>
 
-                            {/* Ô nhập mã giảm giá */}
                             <div className="pt-3">
                                 <input
                                     type="text"
@@ -583,7 +572,6 @@ const CourseDetailPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 3. KHÓA HỌC THAM KHẢO ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 pt-4 pb-16">
                 <h3 className="text-base font-bold text-[#252525] mb-6">
                     Khóa học tham khảo

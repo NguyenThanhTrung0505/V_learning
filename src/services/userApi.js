@@ -6,15 +6,11 @@ const userApi = {
         return api.get("/QuanLyNguoiDung/LayDanhSachLoaiNguoiDung");
     },
 
-    // 2. Đăng nhập
     dangNhap: (data) => {
-        // data: { taiKhoan, matKhau }
         return api.post("/QuanLyNguoiDung/DangNhap", data);
     },
 
-    // 3. Đăng ký
     dangKy: (data) => {
-        // data: { taiKhoan, matKhau, hoTen, soDT, maNhom, email }
         return api.post("/QuanLyNguoiDung/DangKy", data);
     },
 
@@ -60,7 +56,6 @@ const userApi = {
         });
     },
 
-    // 8. Lấy thông tin tài khoản (kèm danh sách khóa học đã ghi danh)
     thongTinTaiKhoan: () => {
         return api.post("/QuanLyNguoiDung/ThongTinTaiKhoan");
     },

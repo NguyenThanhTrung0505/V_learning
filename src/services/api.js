@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
@@ -9,7 +10,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
     function (config) {
-        const accessToken = localStorage.getItem("accessToken");
+        const accessToken = useAuthStore.getState().token;
         config.headers.TokenCybersoft = import.meta.env.VITE_TOKEN_CYBERSOFT;
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -9,21 +9,18 @@ import {
     faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/search.scss";
-
-// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH CỦA BẠN ====================
-const IMAGES = {
-    defaultCourse: "", // Ảnh thumbnail khóa học mặc định
-    avatarInstructor: "", // Avatar giảng viên Nguyễn Nam
-};
-// =========================================================================
+import avatarInstructor from "../assets/images/instrutor10.89946c43.jpg";
+import { toast } from "react-toastify";
+import courseApi from "../services/courseApi";
 
 const SearchPage = () => {
+    const defaultCourse =
+        "https://ectimes.wordpress.com/wp-content/uploads/2019/03/cac-ngon-ngu-lap-trinh-pho-bien-2.jpg";
     const { keyword } = useParams();
-
-    // State lưu bộ lọc bên cột trái
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [selectedLevels, setSelectedLevels] = useState([]);
     const [selectedRatings, setSelectedRatings] = useState([]);
+    const [searchResults, setSearchResults] = useState([]);
 
     const filterGroups = {
         categories: ["Tất cả", "Front End", "Back End", "HTML / CSS"],
@@ -31,99 +28,32 @@ const SearchPage = () => {
         ratings: [1, 2, 3, 4, 5],
     };
 
-    // Dữ liệu mẫu kết quả tìm kiếm (thay bằng state gọi API theo keyword)
-    const searchResults = [
-        {
-            id: 1,
-            title: "Khóa học mớiđâhb",
-            category: "Front End",
-            level: "Mới bắt đầu",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 2,
-            title: "Khóa học python cho người mới bắt đầu",
-            category: "Back End",
-            level: "Mới bắt đầu",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 3,
-            title: "Khóa học python cho người mới bắt đầu",
-            category: "Back End",
-            level: "Trung cấp",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 4,
-            title: "Khóa học css5",
-            category: "HTML / CSS",
-            level: "Mới bắt đầu",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 5,
-            title: "KHÓA HỌC TEST 2024",
-            category: "Front End",
-            level: "Cao cấp",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 6,
-            title: "Khóa học làm chủ Java",
-            category: "Back End",
-            level: "Trung cấp",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 7,
-            title: "Khóa học ReactJS 2026",
-            category: "Front End",
-            level: "Cao cấp",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-        {
-            id: 8,
-            title: "Khóa học làm thêm cái tựa",
-            category: "HTML / CSS",
-            level: "Mới bắt đầu",
-            rating: 5,
-            instructor: "Nguyễn Nam",
-            img: IMAGES.defaultCourse,
-            description:
-                "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-        },
-    ];
+    useEffect(() => {
+        const getCourse = async () => {
+            try {
+                const res = await courseApi.layDanhSachKhoaHoc(keyword);
+                setSearchResults(
+                    res.data.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            title: data.tenKhoaHoc,
+                            level: "Mới bắt đầu",
+                            rating: 5,
+                            category: data.danhMucKhoaHoc.tenDanhMucKhoaHoc,
+                            instructor: data.nguoiTao.hoTen,
+                            img: data.hinhAnh ?? defaultCourse,
+                            description: data.moTa,
+                        };
+                    }),
+                );
+            } catch (error) {
+                console.error(error);
+                toast.error("Lấy khóa học thất bại");
+            }
+        };
+        getCourse();
+    }, [keyword]);
 
-    // Hàm toggle checkbox chung
     const toggleFilter = (value, state, setState) => {
         if (value === "Tất cả") {
             setState(state.includes("Tất cả") ? [] : ["Tất cả"]);
@@ -137,7 +67,6 @@ const SearchPage = () => {
         }
     };
 
-    // Lọc danh sách khóa học theo checkbox đã chọn
     const filteredCourses = useMemo(() => {
         return searchResults.filter((course) => {
             const matchCategory =
@@ -156,11 +85,10 @@ const SearchPage = () => {
 
             return matchCategory && matchLevel && matchRating;
         });
-    }, [selectedCategories, selectedLevels, selectedRatings]);
+    }, [searchResults, selectedCategories, selectedLevels, selectedRatings]);
 
     return (
         <div className="search-page">
-            {/* ==================== 1. BANNER TIÊU ĐỀ ==================== */}
             <section className="search-banner">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                     <h1 className="text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
@@ -172,16 +100,13 @@ const SearchPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. BỘ LỌC TRÁI & DANH SÁCH KẾT QUẢ PHẢI ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-8 pb-16">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* CỘT TRÁI (2/12): BỘ LỌC CHECKBOX */}
                     <aside className="lg:col-span-2 space-y-6">
                         <h2 className="text-lg font-bold text-[#252525]">
                             Lọc
                         </h2>
 
-                        {/* Nhóm 1: Khóa học */}
                         <div>
                             <h3 className="text-base font-bold text-[#252525] mb-3">
                                 Khóa học
@@ -227,7 +152,6 @@ const SearchPage = () => {
                             </ul>
                         </div>
 
-                        {/* Nhóm 2: Cấp độ */}
                         <div>
                             <h3 className="text-base font-bold text-[#252525] mb-3">
                                 Cấp độ
@@ -273,7 +197,6 @@ const SearchPage = () => {
                             </ul>
                         </div>
 
-                        {/* Nhóm 3: Đánh giá */}
                         <div>
                             <h3 className="text-base font-bold text-[#252525] mb-3">
                                 Đánh giá
@@ -327,7 +250,6 @@ const SearchPage = () => {
                         </div>
                     </aside>
 
-                    {/* CỘT PHẢI (10/12): DANH SÁCH KHÓA HỌC DẠNG NGANG */}
                     <div className="lg:col-span-10">
                         <p className="text-base font-bold text-[#252525] mb-6">
                             Hiển thị {filteredCourses.length} kết quả
@@ -342,9 +264,7 @@ const SearchPage = () => {
                                     key={course.id}
                                     className="search-result-row flex flex-col md:flex-row items-start md:items-center justify-between gap-5 pb-6 border-b border-gray-100"
                                 >
-                                    {/* Cụm ảnh + nội dung khóa học */}
                                     <div className="flex flex-col sm:flex-row items-start gap-5 flex-1">
-                                        {/* Ảnh thumbnail ngang */}
                                         <Link
                                             to={`/chi-tiet/${course.id}`}
                                             className="w-full sm:w-64 h-40 bg-gray-100 overflow-hidden shrink-0 block"
@@ -356,7 +276,6 @@ const SearchPage = () => {
                                             />
                                         </Link>
 
-                                        {/* Chi tiết khóa học */}
                                         <div className="flex-1">
                                             <h3 className="text-base font-bold text-[#252525] mb-1.5">
                                                 <Link
@@ -371,7 +290,6 @@ const SearchPage = () => {
                                                 {course.description}
                                             </p>
 
-                                            {/* Thông số thời lượng & trình độ */}
                                             <div className="flex flex-wrap items-center gap-4 text-xs text-[#252525] mb-2">
                                                 <span className="flex items-center gap-1.5">
                                                     <FontAwesomeIcon
@@ -396,7 +314,6 @@ const SearchPage = () => {
                                                 </span>
                                             </div>
 
-                                            {/* 5 sao đánh giá */}
                                             <div className="flex items-center gap-0.5 text-xs text-[#f6ba35] mb-2.5">
                                                 {Array.from({
                                                     length: course.rating,
@@ -408,12 +325,9 @@ const SearchPage = () => {
                                                 ))}
                                             </div>
 
-                                            {/* Giảng viên */}
                                             <div className="flex items-center gap-2.5">
                                                 <img
-                                                    src={
-                                                        IMAGES.avatarInstructor
-                                                    }
+                                                    src={avatarInstructor}
                                                     alt={course.instructor}
                                                     className="w-8 h-8 rounded-full object-cover bg-gray-200"
                                                 />
@@ -424,7 +338,6 @@ const SearchPage = () => {
                                         </div>
                                     </div>
 
-                                    {/* Nút XEM CHI TIẾT bên phải */}
                                     <div className="shrink-0 self-end md:self-center">
                                         <Link
                                             to={`/chi-tiet/${course.id}`}

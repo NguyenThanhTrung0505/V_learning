@@ -5,10 +5,14 @@ import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
+import userApi from "../services/userApi";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const LoginPage = () => {
     const navigate = useNavigate();
     const [isSignUp, setIsSignUp] = useState(false);
+    const login = useAuthStore((state) => state.login);
+
     const loginFormik = useFormik({
         initialValues: {
             taiKhoan: "",
@@ -20,10 +24,10 @@ const LoginPage = () => {
         }),
         onSubmit: async (values, { setSubmitting }) => {
             try {
-                console.log("Dữ liệu Đăng nhập:", values);
-                // TODO: Gọi API đăng nhập thực tế tại đây
-                // const res = await authService.login(values);
-
+                const res = await userApi.dangNhap(values);
+                console.log(res);
+                const data = res.data;
+                login(data, data.accessToken);
                 toast.success("Đăng nhập thành công!");
 
                 setTimeout(() => {
@@ -70,10 +74,7 @@ const LoginPage = () => {
         }),
         onSubmit: async (values, { setSubmitting, resetForm }) => {
             try {
-                console.log("Dữ liệu Đăng ký:", values);
-                // TODO: Gọi API đăng ký thực tế tại đây
-                // await authService.register(values);
-
+                await userApi.dangKy(values);
                 toast.success("Đăng ký thành công! Vui lòng đăng nhập.");
 
                 resetForm();

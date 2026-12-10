@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Modal, Form, Input, Button } from "antd";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Modal, Form, Input } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faUserClock,
@@ -13,56 +14,45 @@ import {
     faCalendarDays,
     faStar,
 } from "@fortawesome/free-solid-svg-icons";
+import { toast } from "react-toastify";
 import "../styles/profile.scss";
-
-// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH CỦA BẠN ====================
+import { useAuthStore } from "../stores/useAuthStore";
+import userApi from "../services/userApi.js";
+import courseApi from "../services/courseApi.js";
+import defaultUserAvatar from "../assets/images/instrutor5.2e4bd1e6.jpg";
 const IMAGES = {
-    userAvatar: "", // Avatar học viên Robert Nguyễn
-    defaultCourse: "", // Ảnh thumbnail khóa học trong tab "Khóa học"
-    instructorAvatar: "", // Avatar giảng viên trong danh sách khóa học đã ghi danh
+    userAvatar: defaultUserAvatar,
+    defaultCourse:
+        "https://ectimes.wordpress.com/wp-content/uploads/2019/03/cac-ngon-ngu-lap-trinh-pho-bien-2.jpg",
+    instructorAvatar: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
     modalBgUnicorn:
         "https://demo2.cybersoft.edu.vn/static/media/hornor.a74f5377.gif",
 };
-// =========================================================================
 
 const ProfilePage = () => {
-    const [activeTab, setActiveTab] = useState("info"); // "info" | "courses"
+    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState("info");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [searchCourse, setSearchCourse] = useState("");
+    const [loadingUpdate, setLoadingUpdate] = useState(false);
     const [form] = Form.useForm();
 
-    // State thông tin cá nhân (khởi tạo từ localStorage hoặc dữ liệu mẫu)
-    const [userInfo, setUserInfo] = useState(() => {
-        const saved = JSON.parse(localStorage.getItem("USER_LOGIN") || "null");
-        return {
-            taiKhoan: saved?.taiKhoan || "cat",
-            hoTen: saved?.hoTen || "cat",
-            email: saved?.email || "cat@gmail.com",
-            soDT: saved?.soDT || "0999999888",
-            maNhom: saved?.maNhom || "GP01",
-            maLoaiNguoiDung: saved?.maLoaiNguoiDung || "HV",
-            tenLoaiNguoiDung:
-                saved?.maLoaiNguoiDung === "GV" ? "Giáo vụ" : "Học viên",
-        };
+    const user = useAuthStore((state) => state.user);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const updateUser = useAuthStore((state) => state.updateUser);
+
+    const [userInfo, setUserInfo] = useState({
+        taiKhoan: user?.taiKhoan || "",
+        hoTen: user?.hoTen || "",
+        email: user?.email || "",
+        soDT: user?.soDT || "",
+        maNhom: user?.maNhom || "GP01",
+        maLoaiNguoiDung: user?.maLoaiNguoiDung || "HV",
+        tenLoaiNguoiDung:
+            user?.maLoaiNguoiDung === "GV" ? "Giáo vụ" : "Học viên",
     });
 
-    // Dữ liệu mẫu danh sách khóa học đã ghi danh (thay bằng mảng chiTietKhoaHocGhiDanh từ API)
-    const [enrolledCourses, setEnrolledCourses] = useState([
-        {
-            maKhoaHoc: "KH01",
-            tenKhoaHoc: "Lập trình Front-End chuyên nghiệp",
-            moTa: "ES6 là một chuẩn Javascript mới được đưa ra vào năm 2015 với nhiều quy tắc và cách sử dụng khác nhau...",
-            hinhAnh: IMAGES.defaultCourse,
-            giangVien: "Nguyễn Nam",
-        },
-        {
-            maKhoaHoc: "KH02",
-            tenKhoaHoc: "Bootcamp FullStack NodeJS & ReactJS",
-            moTa: "Khóa học thực hành xây dựng dự án thực tế từ cơ bản đến nâng cao giúp bạn tự tin ứng tuyển...",
-            hinhAnh: IMAGES.defaultCourse,
-            giangVien: "Nguyễn Nam",
-        },
-    ]);
+    const [enrolledCourses, setEnrolledCourses] = useState([]);
 
     const skills = [
         { name: "HTML", percent: 100, color: "#f4a261" },
@@ -80,6 +70,47 @@ const ProfilePage = () => {
         { icon: faBook, label: "Bài tập", value: "100" },
     ];
 
+    const fetchAccountInfo = async () => {
+        try {
+            const res = await userApi.thongTinTaiKhoan();
+            const data = res.data?.content || res.data;
+
+            setUserInfo({
+                taiKhoan: data.taiKhoan,
+                hoTen: data.hoTen,
+                email: data.email,
+                soDT: data.soDT,
+                maNhom: data.maNhom,
+                maLoaiNguoiDung: data.maLoaiNguoiDung,
+                tenLoaiNguoiDung:
+                    data.maLoaiNguoiDung === "GV" ? "Giáo vụ" : "Học viên",
+            });
+
+            if (Array.isArray(data.chiTietKhoaHocGhiDanh)) {
+                setEnrolledCourses(
+                    data.chiTietKhoaHocGhiDanh.map((course) => ({
+                        maKhoaHoc: course.maKhoaHoc,
+                        tenKhoaHoc: course.tenKhoaHoc,
+                        moTa: course.moTa || "Khóa học lập trình thực chiến.",
+                        hinhAnh: course.hinhAnh || IMAGES.defaultCourse,
+                        giangVien: course.nguoiTao?.hoTen || "Giảng viên",
+                    })),
+                );
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Không thể tải thông tin tài khoản!");
+        }
+    };
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            navigate("/auth/login");
+            return;
+        }
+        fetchAccountInfo();
+    }, [isAuthenticated, navigate]);
+
     const openUpdateModal = () => {
         form.setFieldsValue({
             hoTen: userInfo.hoTen,
@@ -90,24 +121,61 @@ const ProfilePage = () => {
         setIsModalOpen(true);
     };
 
-    const handleUpdateProfile = (values) => {
-        const updated = {
-            ...userInfo,
-            hoTen: values.hoTen,
-            email: values.email,
-            soDT: values.soDT,
-        };
-        setUserInfo(updated);
-        localStorage.setItem("USER_LOGIN", JSON.stringify(updated));
-        setIsModalOpen(false);
-        // Gọi API CapNhatThongTinNguoiDung tại đây
+    const handleUpdateProfile = async (values) => {
+        setLoadingUpdate(true);
+        try {
+            const payload = {
+                taiKhoan: userInfo.taiKhoan,
+                matKhau: values.matKhau,
+                hoTen: values.hoTen,
+                soDT: values.soDT,
+                maLoaiNguoiDung: userInfo.maLoaiNguoiDung,
+                maNhom: userInfo.maNhom,
+                email: values.email,
+            };
+
+            await userApi.capNhatThongTinNguoiDung(payload);
+            setUserInfo((prev) => ({
+                ...prev,
+                hoTen: values.hoTen,
+                email: values.email,
+                soDT: values.soDT,
+            }));
+            updateUser({
+                hoTen: values.hoTen,
+                email: values.email,
+                soDT: values.soDT,
+            });
+
+            toast.success("Cập nhật thông tin thành công!");
+            setIsModalOpen(false);
+        } catch (error) {
+            console.error(error);
+            toast.error(
+                error?.response?.data?.content ||
+                    "Cập nhật thất bại, vui lòng thử lại!",
+            );
+        } finally {
+            setLoadingUpdate(false);
+        }
     };
 
-    const handleCancelCourse = (maKhoaHoc) => {
-        setEnrolledCourses((prev) =>
-            prev.filter((item) => item.maKhoaHoc !== maKhoaHoc),
-        );
-        // Gọi API HuyGhiDanh tại đây
+    const handleCancelCourse = async (maKhoaHoc) => {
+        try {
+            await courseApi.huyGhiDanh({
+                maKhoaHoc,
+                taiKhoan: userInfo.taiKhoan,
+            });
+            setEnrolledCourses((prev) =>
+                prev.filter((item) => item.maKhoaHoc !== maKhoaHoc),
+            );
+            toast.success("Hủy ghi danh khóa học thành công!");
+        } catch (error) {
+            console.error(error);
+            toast.error(
+                error?.response?.data?.content || "Hủy khóa học thất bại!",
+            );
+        }
     };
 
     const filteredCourses = enrolledCourses.filter((c) =>
@@ -116,7 +184,6 @@ const ProfilePage = () => {
 
     return (
         <div className="profile-page">
-            {/* ==================== 1. BANNER TIÊU ĐỀ ==================== */}
             <section className="profile-banner">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                     <h1 className="text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
@@ -128,21 +195,19 @@ const ProfilePage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. NỘI DUNG CHÍNH (2 CỘT) ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-10 pb-16">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* CỘT TRÁI (3/12): THẺ HỒ SƠ HỌC VIÊN */}
                     <div className="lg:col-span-3 flex flex-col items-center text-center pt-4">
                         <div className="w-36 h-36 rounded-full overflow-hidden bg-gray-200 mb-4 shadow-sm">
                             <img
-                                src={IMAGES.userAvatar}
-                                alt="Avatar học viên"
+                                src={user?.avatar || IMAGES.userAvatar}
+                                alt={userInfo.hoTen}
                                 className="w-full h-full object-cover"
                             />
                         </div>
 
                         <h2 className="text-base font-bold text-[#252525]">
-                            Robert Nguyễn
+                            {userInfo.hoTen || userInfo.taiKhoan}
                         </h2>
                         <p className="text-xs text-[#8c8c8c] mt-1 mb-4">
                             Lập trình viên Front-end
@@ -151,9 +216,7 @@ const ProfilePage = () => {
                         <span className="badge-profile">Hồ sơ cá nhân</span>
                     </div>
 
-                    {/* CỘT PHẢI (9/12): TABS THÔNG TIN CÁ NHÂN & KHÓA HỌC */}
                     <div className="lg:col-span-9">
-                        {/* Thanh chuyển Tab */}
                         <div className="flex items-center border-b border-gray-200 mb-6">
                             <button
                                 type="button"
@@ -171,14 +234,12 @@ const ProfilePage = () => {
                                     activeTab === "courses" ? "active" : ""
                                 }`}
                             >
-                                Khóa học
+                                Khóa học ({enrolledCourses.length})
                             </button>
                         </div>
 
-                        {/* ================= TAB 1: THÔNG TIN CÁ NHÂN ================= */}
                         {activeTab === "info" && (
                             <div>
-                                {/* Thông tin tài khoản 2 cột + nút CẬP NHẬT */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-8 border-b border-gray-200 text-sm">
                                     <div className="space-y-4">
                                         <p>
@@ -244,14 +305,12 @@ const ProfilePage = () => {
                                     </div>
                                 </div>
 
-                                {/* Phần dưới: KĨ NĂNG CỦA TÔI (trái) + 6 THẺ THỐNG KÊ (phải) */}
                                 <div className="pt-8">
                                     <h3 className="text-lg font-bold text-[#252525] uppercase mb-6">
                                         KĨ NĂNG CỦA TÔI
                                     </h3>
 
                                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                                        {/* 4 thanh tiến độ kỹ năng */}
                                         <div className="lg:col-span-7 space-y-5">
                                             {skills.map((skill) => (
                                                 <div
@@ -282,7 +341,6 @@ const ProfilePage = () => {
                                             ))}
                                         </div>
 
-                                        {/* 6 ô thống kê màu xanh ngọc bo tròn */}
                                         <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
                                             {statsCards.map((stat, idx) => (
                                                 <div
@@ -309,7 +367,6 @@ const ProfilePage = () => {
                             </div>
                         )}
 
-                        {/* ================= TAB 2: KHÓA HỌC CỦA TÔI ================= */}
                         {activeTab === "courses" && (
                             <div>
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -352,6 +409,10 @@ const ProfilePage = () => {
                                                             alt={
                                                                 course.tenKhoaHoc
                                                             }
+                                                            onError={(e) => {
+                                                                e.currentTarget.src =
+                                                                    IMAGES.defaultCourse;
+                                                            }}
                                                             className="w-full h-full object-cover"
                                                         />
                                                     </div>
@@ -360,7 +421,7 @@ const ProfilePage = () => {
                                                         <h4 className="text-base font-bold text-[#252525] mb-1.5">
                                                             {course.tenKhoaHoc}
                                                         </h4>
-                                                        <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5">
+                                                        <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5 line-clamp-2">
                                                             {course.moTa}
                                                         </p>
 
@@ -490,6 +551,10 @@ const ProfilePage = () => {
                                 required: true,
                                 message: "Vui lòng nhập mật khẩu!",
                             },
+                            {
+                                min: 6,
+                                message: "Mật khẩu phải có ít nhất 6 ký tự!",
+                            },
                         ]}
                     >
                         <Input.Password
@@ -520,6 +585,10 @@ const ProfilePage = () => {
                                 required: true,
                                 message: "Vui lòng nhập số điện thoại!",
                             },
+                            {
+                                pattern: /^[0-9]{10,11}$/,
+                                message: "Số điện thoại phải gồm 10-11 chữ số!",
+                            },
                         ]}
                     >
                         <Input
@@ -531,10 +600,11 @@ const ProfilePage = () => {
                     <div className="flex justify-end gap-3 pt-4">
                         <button
                             type="button"
+                            disabled={loadingUpdate}
                             onClick={() => form.submit()}
                             className="btn-modal-submit"
                         >
-                            Hoàn thành
+                            {loadingUpdate ? "Đang lưu..." : "Hoàn thành"}
                         </button>
                         <button
                             type="button"
