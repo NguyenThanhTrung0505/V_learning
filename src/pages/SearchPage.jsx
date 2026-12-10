@@ -278,8 +278,8 @@ const SearchPage = () => {
                                             />
                                         </Link>
 
-                                        <div className="w-full flex-1 min-w-0 break-words sm:w-auto">
-                                            <h3 className="text-base font-bold text-[#252525] mb-1.5 break-words">
+                                        <div className="w-full flex-1 min-w-0 wrap-break-words sm:w-auto">
+                                            <h3 className="text-base font-bold text-[#252525] mb-1.5 wrap-break-words">
                                                 <Link
                                                     to={`/chi-tiet/${course.id}`}
                                                     className="hover:text-[#41b294] transition-colors"
@@ -288,7 +288,7 @@ const SearchPage = () => {
                                                 </Link>
                                             </h3>
 
-                                            <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5 break-words">
+                                            <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5 wrap-break-words">
                                                 {course.description}
                                             </p>
 
