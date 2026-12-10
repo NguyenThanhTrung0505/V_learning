@@ -1,8 +1,6 @@
 @use "./main" as *;
 
-// Style riêng cho CategoryCoursesPage (bọc trong .courses-page)
 .courses-page {
-    // ---------- Ribbon "YÊU THÍCH" ----------
     .ribbon-favorite {
         position: absolute;
         top: 10px;
@@ -25,7 +23,6 @@
         }
     }
 
-    // ---------- Nhãn danh mục trên card ----------
     .stikerCard {
         background-color: $colorGlobal;
         color: $colorWhite;
@@ -33,7 +30,6 @@
         text-transform: none;
     }
 
-    // ---------- Link bao quanh card ----------
     .course-link {
         position: relative;
         z-index: 1;
@@ -42,7 +38,6 @@
             z-index: 50;
         }
 
-        // Cột thứ 4: popup mở sang bên trái
         &:nth-child(4n) .course-popover {
             left: auto;
             right: 100%;
@@ -58,7 +53,6 @@
         }
     }
 
-    // ---------- Card + popup hover ----------
     .course-card {
         position: relative;
 

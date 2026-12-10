@@ -16,7 +16,6 @@ import {
 const Footer = () => {
     const handleConsultSubmit = (e) => {
         e.preventDefault();
-        // Xử lý gửi thông tin đăng ký tư vấn tại đây
     };
 
     return (

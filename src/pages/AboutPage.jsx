@@ -12,7 +12,7 @@ const AboutPage = () => {
             subtitle: "V LEARNING ?",
             title: "Nơi hội tụ kiến thức",
             img: section1Img,
-            reverse: false, // Chữ trái - Ảnh phải
+            reverse: false,
             content:
                 "Đây là nền tảng giảng dạy và học tập trực tuyến được xây dựng nhằm hỗ trợ phát triển giáo dục trong thời đại công nghệ 4.0. Hệ thống được thiết kế dựa trên các tiêu chuẩn chuyên môn cao tương đương mô hình đào tạo trực tiếp, đồng thời cung cấp đầy đủ công cụ tương tác đa dạng giúp giảng viên và học viên kết nối hiệu quả trong suốt quá trình học tập.",
         },
@@ -21,7 +21,7 @@ const AboutPage = () => {
             subtitle: "CHƯƠNG TRÌNH HỌC V LEARNING",
             title: "Hệ thống học hàng đầu",
             img: section2Img,
-            reverse: true, // Ảnh trái - Chữ phải
+            reverse: true,
             content:
                 "Giảng viên tại hệ thống là các chuyên gia giàu kinh nghiệm thực tế trong doanh nghiệp và giảng dạy công nghệ thông tin. Nội dung đào tạo chú trọng thực hành trực tiếp trên dự án, kết hợp phòng học trực tuyến hiện đại cùng lộ trình rèn luyện bài bản với mục tiêu học xong có thể làm việc ngay.",
         },
@@ -30,7 +30,7 @@ const AboutPage = () => {
             subtitle: "TẦM NHÌN V LEARNING",
             title: "Đào tạo lập trình chuyên sâu",
             img: section3Img,
-            reverse: false, // Chữ trái - Ảnh phải
+            reverse: false,
             content:
                 "Trở thành hệ thống đào tạo lập trình chuyên sâu theo định hướng thực hành hàng đầu khu vực, cung cấp nguồn nhân lực chất lượng cao cho ngành công nghiệp phần mềm trong kỷ nguyên số. Chúng tôi hướng tới việc rèn luyện tư duy phân tích, kỹ năng giải quyết vấn đề và tinh thần học tập suốt đời cho học viên.",
         },
@@ -39,7 +39,7 @@ const AboutPage = () => {
             subtitle: "SỨ MỆNH V LEARNING",
             title: "Phương pháp đào tạo hiện đại",
             img: section4Img,
-            reverse: true, // Ảnh trái - Chữ phải
+            reverse: true,
             content:
                 "Sử dụng các phương pháp đào tạo tiên tiến tích hợp công nghệ hiện đại, kết hợp ưu điểm của giảng dạy truyền thống và học tập trực tuyến linh hoạt. Qua đó, nền tảng giúp người học phát triển toàn diện tư duy lập trình, kỹ năng làm việc nhóm và sẵn sàng đáp ứng yêu cầu thực tế từ doanh nghiệp.",
         },
@@ -47,7 +47,6 @@ const AboutPage = () => {
 
     return (
         <div className="about-page">
-            {/* ==================== 1. HERO BANNER ==================== */}
             <section
                 className="about-hero relative flex items-center justify-center text-center"
                 style={
@@ -69,14 +68,12 @@ const AboutPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. 4 SECTION XEN KẼ CHỮ & ẢNH ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-14 space-y-16 md:space-y-20">
                 {aboutSections.map((item) => (
                     <div
                         key={item.id}
                         className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10"
                     >
-                        {/* Cột nội dung văn bản */}
                         <div
                             className={`lg:col-span-6 ${
                                 item.reverse ? "lg:order-2" : "lg:order-1"
@@ -93,7 +90,6 @@ const AboutPage = () => {
                             </p>
                         </div>
 
-                        {/* Cột hình ảnh minh họa */}
                         <div
                             className={`lg:col-span-6 flex justify-center ${
                                 item.reverse ? "lg:order-1" : "lg:order-2"

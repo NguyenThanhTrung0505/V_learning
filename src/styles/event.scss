@@ -2,7 +2,7 @@
 
 .event-page {
     .event-hero {
-        background-color: #161d31; // Màu nền dự phòng nếu chưa điền IMAGES.heroBg
+        background-color: #161d31;
         background-size: cover;
         background-position: center;
         min-height: 400px;
@@ -42,7 +42,6 @@
         }
     }
 
-    // ==================== 2. STARTUP SECTION ====================
     .animate-float {
         animation: floatBanner 3.5s ease-in-out infinite;
     }
@@ -81,7 +80,6 @@
         }
     }
 
-    // ==================== 3. CÁC NHÀ ĐỒNG SÁNG TẠO ====================
     .creators-section {
         background: linear-gradient(
             135deg,

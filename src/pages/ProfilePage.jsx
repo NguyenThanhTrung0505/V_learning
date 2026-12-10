@@ -87,12 +87,12 @@ const ProfilePage = () => {
             },
             enrolledCourses: Array.isArray(data.chiTietKhoaHocGhiDanh)
                 ? data.chiTietKhoaHocGhiDanh.map((course) => ({
-                    maKhoaHoc: course.maKhoaHoc,
-                    tenKhoaHoc: course.tenKhoaHoc,
-                    moTa: course.moTa || "Khóa học lập trình thực chiến.",
-                    hinhAnh: course.hinhAnh || IMAGES.defaultCourse,
-                    giangVien: course.nguoiTao?.hoTen || "Giảng viên",
-                }))
+                      maKhoaHoc: course.maKhoaHoc,
+                      tenKhoaHoc: course.tenKhoaHoc,
+                      moTa: course.moTa || "Khóa học lập trình thực chiến.",
+                      hinhAnh: course.hinhAnh || IMAGES.defaultCourse,
+                      giangVien: course.nguoiTao?.hoTen || "Giảng viên",
+                  }))
                 : null,
         };
     }, []);
@@ -105,11 +105,13 @@ const ProfilePage = () => {
 
         let isCurrent = true;
         fetchAccountInfo()
-            .then(({ userInfo: nextUserInfo, enrolledCourses: nextCourses }) => {
-                if (!isCurrent) return;
-                setUserInfo(nextUserInfo);
-                if (nextCourses) setEnrolledCourses(nextCourses);
-            })
+            .then(
+                ({ userInfo: nextUserInfo, enrolledCourses: nextCourses }) => {
+                    if (!isCurrent) return;
+                    setUserInfo(nextUserInfo);
+                    if (nextCourses) setEnrolledCourses(nextCourses);
+                },
+            )
             .catch((error) => {
                 if (isCurrent) {
                     toast.error(
@@ -524,7 +526,6 @@ const ProfilePage = () => {
                 </div>
             </section>
 
-            {/* ==================== MODAL CẬP NHẬT THÔNG TIN ==================== */}
             <Modal
                 title="Chỉnh sửa thông tin cá nhân"
                 open={isModalOpen}

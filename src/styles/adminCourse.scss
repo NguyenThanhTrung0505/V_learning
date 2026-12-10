@@ -1,6 +1,5 @@
 @use "./main" as *;
 
-// ==================== MODAL THÊM / CẬP NHẬT KHÓA HỌC ====================
 .admin-course-modal {
     .ant-modal-content,
     .ant-modal-container {
@@ -14,7 +13,6 @@
         margin-top: 2px;
     }
 
-    // Input có addon icon bên trái
     .modal-addon-input {
         .ant-input-group-addon {
             background-color: #e9ecef !important;
@@ -39,7 +37,6 @@
         }
     }
 
-    // Select có addon icon bên trái
     .modal-select-group {
         .select-addon {
             background-color: #e9ecef;
@@ -71,7 +68,6 @@
         }
     }
 
-    // Nút "Chọn tệp" upload ảnh giống input file chuẩn
     .custom-file-upload {
         .file-btn {
             background-color: #efefef;
@@ -87,7 +83,6 @@
         }
     }
 
-    // Textarea mô tả khóa học không viền (nằm gọn trong khung)
     .course-desc-textarea {
         border: none !important;
         border-radius: 0 !important;
@@ -130,7 +125,6 @@
     }
 }
 
-// Ô tìm kiếm học viên trong Modal Ghi danh khóa học
 .enroll-student-search {
     width: 100%;
     max-width: 280px;

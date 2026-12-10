@@ -18,7 +18,6 @@ import sponsorGoogle from "../assets/images/Google-logo.f11902b5.jpg";
 import sponsorAmazon from "../assets/images/amazon.996890c4.jpg";
 
 const EventPage = () => {
-    // Bộ đếm ngược thời gian (mặc định hiển thị 00 hoặc đếm ngược nếu bạn đặt ngày đích)
     const [timeLeft, setTimeLeft] = useState({
         days: "00",
         hours: "00",
@@ -27,7 +26,6 @@ const EventPage = () => {
     });
 
     useEffect(() => {
-        // Nếu muốn đồng hồ đếm ngược chạy thật, đổi targetDate thành ngày tương lai
         const targetDate = new Date("2022-12-20T00:00:00").getTime();
 
         const timer = setInterval(() => {
@@ -63,7 +61,6 @@ const EventPage = () => {
         return () => clearInterval(timer);
     }, []);
 
-    // Danh sách 8 nhà đồng sáng tạo
     const coCreators = [
         {
             id: 1,
@@ -115,7 +112,6 @@ const EventPage = () => {
         },
     ];
 
-    // Danh sách 4 nhà tài trợ
     const sponsors = [
         { id: 1, name: "FACEBOOK", img: sponsorFacebook },
         { id: 2, name: "MICROSOFT", img: sponsorMicrosoft },
@@ -125,7 +121,6 @@ const EventPage = () => {
 
     return (
         <div className="event-page">
-            {/* ==================== 1. HERO COUNTDOWN BANNER ==================== */}
             <section
                 className="event-hero relative flex items-center"
                 style={
@@ -135,7 +130,6 @@ const EventPage = () => {
                 <div className="event-hero__overlay"></div>
 
                 <div className="max-w-7xl mx-auto w-full px-6 md:px-10 py-20 md:py-28 relative z-10">
-                    {/* Cụm đồng hồ đếm ngược 4 cột */}
                     <div className="flex items-center gap-6 sm:gap-10 mb-6">
                         <div className="countdown-item text-center">
                             <span className="countdown-num text-[#f6ba35]">
@@ -175,10 +169,8 @@ const EventPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. SỰ KIỆN CÔNG NGHỆ DÀNH CHO STARTUP ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-14">
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
-                    {/* Cột trái: Ảnh minh họa */}
                     <div className="lg:col-span-6 flex justify-center">
                         <img
                             src={startupBanner}
@@ -187,7 +179,6 @@ const EventPage = () => {
                         />
                     </div>
 
-                    {/* Cột phải: Nội dung mô tả & 2 nút hành động */}
                     <div className="lg:col-span-6">
                         <h2 className="text-xl sm:text-2xl font-bold text-[#9c27b0] uppercase mb-2">
                             SỰ KIỆN CÔNG NGHỆ DÀNH CHO STARTUP
@@ -223,7 +214,6 @@ const EventPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 3. CÁC NHÀ ĐỒNG SÁNG TẠO ==================== */}
             <section
                 className="creators-section relative py-14"
                 style={
@@ -261,7 +251,6 @@ const EventPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 4. NHÀ TÀI TRỢ CHƯƠNG TRÌNH ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-14">
                 <h2 className="text-xl sm:text-2xl font-bold text-[#f6ba35] uppercase text-center mb-10 tracking-wide">
                     NHÀ TÀI TRỢ CHƯƠNG TRÌNH

@@ -49,34 +49,27 @@ const courseApi = {
         });
     },
 
-    // 6. Lấy thông tin học viên khóa học
     layThongTinHocVienKhoaHoc: (maKhoaHoc) => {
         return api.get("/QuanLyKhoaHoc/LayThongTinHocVienKhoaHoc", {
             params: { maKhoaHoc },
         });
     },
 
-    // 7. Thêm khóa học (JSON)
     themKhoaHoc: (data) => {
-        // data: { maKhoaHoc, biDanh, tenKhoaHoc, moTa, luotXem, danhGia, hinhAnh, maNhom, ngayTao, maDanhMucKhoaHoc, taiKhoanNguoiTao }
         return api.post("/QuanLyKhoaHoc/ThemKhoaHoc", data);
     },
 
-    // 8. Cập nhật khóa học (JSON)
     capNhatKhoaHoc: (data) => {
         return api.put("/QuanLyKhoaHoc/CapNhatKhoaHoc", data);
     },
 
-    // 9. Xóa khóa học
     xoaKhoaHoc: (maKhoaHoc) => {
         return api.delete("/QuanLyKhoaHoc/XoaKhoaHoc", {
             params: { MaKhoaHoc: maKhoaHoc },
         });
     },
 
-    // 10. Ghi danh khóa học (Admin duyệt)
     ghiDanhKhoaHoc: (data) => {
-        // data: { maKhoaHoc, taiKhoan }
         return api.post("/QuanLyKhoaHoc/GhiDanhKhoaHoc", data);
     },
 
@@ -88,33 +81,28 @@ const courseApi = {
         return api.post("/QuanLyKhoaHoc/HuyGhiDanh", data);
     },
 
-    // 13. Upload hình ảnh khóa học
     uploadHinhAnhKhoaHoc: (formData) => {
         return api.post("/QuanLyKhoaHoc/UploadHinhAnhKhoaHoc", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
     },
 
-    // 14. Demo (Convert)
     demo: (data) => {
         return api.put("/QuanLyKhoaHoc/demo", data);
     },
 
-    // 15. Cập nhật khóa học kèm upload hình
     capNhatKhoaHocUpload: (formData) => {
         return api.post("/QuanLyKhoaHoc/CapNhatKhoaHocUpload", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
     },
 
-    // 16. Thêm khóa học kèm upload hình
     themKhoaHocUploadHinh: (formData) => {
         return api.post("/QuanLyKhoaHoc/ThemKhoaHocUploadHinh", formData, {
             headers: { "Content-Type": "multipart/form-data" },
         });
     },
 
-    // 17. Upload hình ảnh (POST /api/QuanLyKhoaHoc)
     uploadHinhAnh: (formData, tenKhoaHoc, maNhom = "GP01") => {
         return api.post("/QuanLyKhoaHoc", formData, {
             params: { tenKhoaHoc, maNhom },

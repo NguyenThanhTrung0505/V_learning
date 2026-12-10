@@ -1,13 +1,11 @@
 @use "./main" as *;
 .admin-layout-wrapper {
-    // Nền xanh ngọc nhạt bao quanh toàn bộ trang admin
     background: linear-gradient(135deg, #86c7b5 0%, #6cb3a0 50%, #94d1c0 100%);
 
     .admin-shell {
         min-height: calc(100vh - 2rem);
     }
 
-    // ==================== SIDEBAR TRÁI ====================
     .admin-sidebar {
         background: linear-gradient(180deg, #62a896 0%, #4e8c7c 100%);
         color: #1e293b;
@@ -23,7 +21,6 @@
         }
     }
 
-    // ==================== THANH CÔNG CỤ TRÊN ====================
     .btn-add-user {
         background-color: #65ab99;
         color: $colorWhite;
@@ -60,7 +57,6 @@
         }
     }
 
-    // ==================== BẢNG DỮ LIỆU ====================
     .admin-table {
         font-size: 14px;
         color: $colorText;
@@ -124,7 +120,6 @@
         }
     }
 
-    // ==================== PHÂN TRANG ====================
     .admin-pagination {
         .ant-pagination {
             display: flex;
@@ -173,7 +168,6 @@
     }
 }
 
-// ==================== STYLE MODAL THÔNG TIN NGƯỜI DÙNG ====================
 .admin-user-modal {
     .ant-modal-content,
     .ant-modal-container {
@@ -181,7 +175,6 @@
         padding: 24px 28px !important;
     }
 
-    // Input có addon icon bên trái giống Bootstrap Input Group
     .modal-addon-input {
         .ant-input-group-addon {
             background-color: #e9ecef !important;
@@ -208,7 +201,6 @@
         }
     }
 
-    // Select Loại người dùng có addon icon bên trái
     .modal-select-group {
         .select-addon {
             background-color: #e9ecef;
@@ -363,5 +355,137 @@
         font-size: 12px !important;
         color: #dc2626 !important;
         margin-top: 2px;
+    }
+}
+
+@media (max-width: 767px) {
+    .admin-layout-wrapper .btn-add-user,
+    .admin-layout-wrapper .admin-table .btn-action,
+    .admin-user-modal .btn-modal-primary,
+    .admin-user-modal .btn-modal-danger,
+    .admin-course-modal .btn-modal-primary,
+    .admin-course-modal .btn-modal-danger,
+    .admin-enroll-modal .btn-modal-primary,
+    .admin-enroll-modal .btn-action-sm {
+        min-height: 44px;
+    }
+
+    .admin-course-modal .custom-file-upload .file-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .admin-layout-wrapper {
+        padding: 8px;
+
+        .admin-shell {
+            flex-direction: column;
+        }
+
+        .admin-sidebar {
+            width: 100%;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+
+            nav {
+                width: auto;
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 4px;
+            }
+
+            .sidebar-nav-item {
+                min-width: 44px;
+                min-height: 44px;
+                flex-direction: row;
+                gap: 6px;
+                padding: 6px;
+
+                span {
+                    font-size: 11px;
+                }
+            }
+        }
+
+        .admin-shell > .flex-1 {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        .admin-pagination {
+            max-width: 100%;
+            overflow-x: auto;
+
+            .ant-pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    }
+
+    .admin-user-modal,
+    .admin-course-modal,
+    .admin-enroll-modal {
+        max-width: calc(100vw - 24px);
+        margin-inline: 12px;
+    }
+
+    .admin-user-modal .ant-modal-content,
+    .admin-course-modal .ant-modal-content,
+    .admin-enroll-modal .ant-modal-content {
+        padding: 16px !important;
+    }
+
+    .admin-user-modal .ant-modal-body,
+    .admin-course-modal .ant-modal-body,
+    .admin-enroll-modal .ant-modal-body {
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+    }
+
+    .admin-course-modal .ant-modal-body {
+        overflow-x: hidden;
+    }
+
+    .admin-enroll-modal .ant-modal-body {
+        overflow-x: auto;
+    }
+
+    .admin-enroll-modal .enroll-table {
+        min-width: 480px;
+    }
+
+    .admin-course-modal .custom-file-upload {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+
+        > span:not(.file-btn) {
+            min-width: 0;
+            max-width: calc(100% - 84px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        input {
+            display: none !important;
+        }
+    }
+}
+
+@media (max-width: 1199px) {
+    .admin-layout-wrapper .admin-table {
+        min-width: 760px;
+    }
+
+    .admin-layout-wrapper .admin-course-table {
+        min-width: 900px;
     }
 }

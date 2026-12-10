@@ -43,6 +43,34 @@
         }
     }
 
+    .mobile-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mobile-menu-panel {
+        .search-box {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+        }
+
+        a {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-btn {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
     .nav-menu {
         .nav-item {
             position: relative;
@@ -111,6 +139,7 @@
     .btn-login-nav {
         background-color: #ebc25b;
         padding: 9px 18px;
+        min-height: 44px;
         font-size: 14px;
         font-weight: 500;
         border-radius: 2px;

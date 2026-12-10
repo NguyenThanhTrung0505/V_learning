@@ -257,4 +257,12 @@
             transform: scale(0.97);
         }
     }
+
+}
+
+@media (max-width: 767px) {
+    .bg-login .btn-auth-submit {
+        height: 44px !important;
+        min-height: 44px;
+    }
 }

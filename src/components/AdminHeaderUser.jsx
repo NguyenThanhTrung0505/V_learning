@@ -30,7 +30,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
         avatar: authUser?.avatar || avatarSrc,
     }));
 
-    // Mở Modal và đổ sẵn thông tin của Admin hiện tại vào Form
     const handleOpenUpdateSelf = () => {
         form.setFieldsValue({
             taiKhoan: currentAdmin.taiKhoan,
@@ -43,7 +42,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
         setIsProfileModalOpen(true);
     };
 
-    // Lưu cập nhật thông tin Admin
     const handleUpdateSelf = (values) => {
         const updatedAdmin = {
             ...currentAdmin,
@@ -54,10 +52,8 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
         localStorage.setItem("USER_LOGIN", JSON.stringify(updatedAdmin));
         setIsProfileModalOpen(false);
         if (onUpdated) onUpdated(updatedAdmin);
-        // Gọi API CapNhatThongTinNguoiDung tại đây
     };
 
-    // Đăng xuất
     const handleLogout = () => {
         logout();
         navigate("/auth/login");
@@ -86,7 +82,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
 
     return (
         <>
-            {/* Cụm Chào + Avatar + Mũi tên Dropdown */}
             <Dropdown
                 menu={{ items: dropdownItems }}
                 trigger={["click"]}
@@ -110,7 +105,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                 </div>
             </Dropdown>
 
-            {/* Modal THÔNG TIN NGƯỜI DÙNG */}
             <Modal
                 open={isProfileModalOpen}
                 onCancel={() => setIsProfileModalOpen(false)}
@@ -131,7 +125,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                         onFinish={handleUpdateSelf}
                         autoComplete="off"
                     >
-                        {/* Tài khoản (khóa sửa) */}
                         <Form.Item name="taiKhoan" className="mb-3.5">
                             <Input
                                 readOnly
@@ -146,7 +139,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             />
                         </Form.Item>
 
-                        {/* Họ và tên */}
                         <Form.Item
                             name="hoTen"
                             rules={[
@@ -169,7 +161,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             />
                         </Form.Item>
 
-                        {/* Email */}
                         <Form.Item
                             name="email"
                             rules={[
@@ -196,7 +187,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             />
                         </Form.Item>
 
-                        {/* Mật khẩu + dòng nhắc màu đỏ */}
                         <Form.Item
                             name="matKhau"
                             rules={[
@@ -224,7 +214,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             />
                         </Form.Item>
 
-                        {/* Số điện thoại */}
                         <Form.Item
                             name="soDt"
                             rules={[
@@ -248,7 +237,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             />
                         </Form.Item>
 
-                        {/* Loại người dùng */}
                         <Form.Item
                             name="maLoaiNguoiDung"
                             rules={[
@@ -277,7 +265,6 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                             </div>
                         </Form.Item>
 
-                        {/* Hàng nút dưới cùng */}
                         <div className="flex items-center justify-end gap-2.5 pt-1">
                             <button type="submit" className="btn-modal-primary">
                                 Cập nhật

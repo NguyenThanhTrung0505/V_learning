@@ -20,21 +20,19 @@ import userApi from "../services/userApi";
 import { toast } from "react-toastify";
 
 const IMAGES = {
-    adminAvatar: null, // Avatar admin góc trên phải
-    defaultCourseImg: null, // Ảnh thumbnail khóa học mặc định trong bảng
-    reactPlaceholder: null, // Ảnh logo React mặc định ở khung Mô tả khóa học khi Thêm mới
+    adminAvatar: null,
+    defaultCourseImg: null,
+    reactPlaceholder: null,
 };
 
 const AdminCoursePage = () => {
     const authUser = useAuthStore((state) => state.user);
     const [form] = Form.useForm();
 
-    // State tìm kiếm & phân trang danh sách khóa học
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 5;
 
-    // State Modal Thêm / Cập nhật khóa học
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingCourse, setEditingCourse] = useState(null);
     const [previewImage, setPreviewImage] = useState(null);
@@ -43,14 +41,12 @@ const AdminCoursePage = () => {
     );
     const [selectedFile, setSelectedFile] = useState(null);
 
-    // State Modal Ghi danh học viên cho khóa học
     const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
     const [enrollingCourse, setEnrollingCourse] = useState(null);
     const [selectedUserAccount, setSelectedUserAccount] = useState(undefined);
     const [searchPendingStudent, setSearchPendingStudent] = useState("");
     const [searchApprovedStudent, setSearchApprovedStudent] = useState("");
 
-    // Danh sách học viên chưa ghi danh vào khóa học này (cho dropdown Chọn người dùng)
     const [unregisteredUsers, setUnregisteredUsers] = useState([]);
     const [pendingStudents, setPendingStudents] = useState([]);
     const [approvedStudents, setApprovedStudents] = useState([]);
@@ -64,16 +60,19 @@ const AdminCoursePage = () => {
         return Array.isArray(res.data) ? res.data : res.data?.content || [];
     }, []);
 
-    const refreshCourses = useCallback(async (keyword = "") => {
-        try {
-            setCourses(await fetchCourses(keyword));
-        } catch (error) {
-            toast.error(
-                error?.response?.data?.content ||
-                    "Không thể tải danh sách khóa học",
-            );
-        }
-    }, [fetchCourses]);
+    const refreshCourses = useCallback(
+        async (keyword = "") => {
+            try {
+                setCourses(await fetchCourses(keyword));
+            } catch (error) {
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải danh sách khóa học",
+                );
+            }
+        },
+        [fetchCourses],
+    );
 
     useEffect(() => {
         let isCurrent = true;
@@ -117,7 +116,6 @@ const AdminCoursePage = () => {
         { value: "GP05", label: "GP05" },
     ];
 
-    // Lọc danh sách khóa học theo từ khóa tìm kiếm
     const filteredCourses = useMemo(() => {
         const kw = searchTerm.trim().toLowerCase();
         if (!kw) return courses;
@@ -133,7 +131,6 @@ const AdminCoursePage = () => {
         currentPage * pageSize,
     );
 
-    // ==================== XỬ LÝ MODAL THÊM / SỬA KHÓA HỌC ====================
     const handleOpenAddModal = () => {
         setEditingCourse(null);
         form.resetFields();
@@ -162,7 +159,6 @@ const AdminCoursePage = () => {
         setIsModalOpen(true);
     };
 
-    // Xử lý khi chọn tệp ảnh từ máy
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -243,7 +239,6 @@ const AdminCoursePage = () => {
         }
     };
 
-    // ==================== XỬ LÝ MODAL GHI DANH HỌC VIÊN ====================
     const handleOpenEnrollModal = async (course) => {
         setEnrollingCourse(course);
         setSelectedUserAccount(undefined);
@@ -354,8 +349,6 @@ const AdminCoursePage = () => {
     return (
         <div className="admin-layout-wrapper min-h-screen flex p-3 md:p-4">
             <div className="admin-shell w-full bg-white rounded-xl shadow-xl flex overflow-hidden">
-                {/* 1. SIDEBAR TRÁI */}
-                {/* 1. SIDEBAR TRÁI */}
                 <aside className="admin-sidebar w-24 sm:w-28 shrink-0 flex flex-col items-center gap-10 py-6 text-center select-none">
                     <Link
                         to="/"
@@ -402,9 +395,7 @@ const AdminCoursePage = () => {
                     </nav>
                 </aside>
 
-                {/* 2. KHU VỰC NỘI DUNG BÊN PHẢI */}
                 <div className="flex-1 flex flex-col p-5 md:p-7 overflow-x-auto">
-                    {/* Thanh công cụ trên cùng */}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                         <button
                             type="button"
@@ -430,7 +421,6 @@ const AdminCoursePage = () => {
                         <AdminHeaderUser avatarSrc={IMAGES.adminAvatar} />
                     </div>
 
-                    {/* Bảng danh sách khóa học */}
                     <div className="overflow-x-auto border border-gray-200">
                         <table className="admin-table admin-course-table w-full border-collapse text-center">
                             <thead>
@@ -523,7 +513,6 @@ const AdminCoursePage = () => {
                         </table>
                     </div>
 
-                    {/* Phân trang */}
                     <div className="admin-pagination flex justify-center mt-6">
                         <Pagination
                             current={currentPage}
@@ -545,7 +534,6 @@ const AdminCoursePage = () => {
                 </div>
             </div>
 
-            {/* ==================== MODAL 1: THÊM KHÓA HỌC / CẬP NHẬT ==================== */}
             <Modal
                 open={isModalOpen}
                 onCancel={() => setIsModalOpen(false)}
@@ -566,9 +554,7 @@ const AdminCoursePage = () => {
                         onFinish={handleSubmitCourse}
                         autoComplete="off"
                     >
-                        {/* Lưới 2 cột các trường thông tin khóa học */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1">
-                            {/* Cột 1: Mã khóa học */}
                             <Form.Item
                                 name="maKhoaHoc"
                                 rules={[
@@ -592,7 +578,6 @@ const AdminCoursePage = () => {
                                 />
                             </Form.Item>
 
-                            {/* Cột 2: Tên khóa học */}
                             <Form.Item
                                 name="tenKhoaHoc"
                                 rules={[
@@ -616,31 +601,6 @@ const AdminCoursePage = () => {
                                 />
                             </Form.Item>
 
-                            {/* Cột 1: Danh mục khóa học */}
-                            {/* <Form.Item
-                                name="maDanhMucKhoaHoc"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: "Vui lòng chọn danh mục!",
-                                    },
-                                ]}
-                                className="mb-3.5"
-                            >
-                                <div className="modal-select-group flex items-stretch">
-                                    <span className="select-addon flex items-center justify-center">
-                                        <FontAwesomeIcon
-                                            icon={faBriefcase}
-                                            className="text-[#495057] w-4"
-                                        />
-                                    </span>
-                                    <Select
-                                        placeholder="Danh mục khóa học"
-                                        className="flex-1 modal-custom-select"
-                                        options={categoryOptions}
-                                    />
-                                </div>
-                            </Form.Item> */}
                             <div className="mb-3.5">
                                 <div className="modal-select-group flex items-start">
                                     <span className="select-addon flex items-center justify-center h-8">
@@ -669,7 +629,6 @@ const AdminCoursePage = () => {
                                 </div>
                             </div>
 
-                            {/* Cột 2: Ngày tạo */}
                             <Form.Item
                                 name="ngayTao"
                                 rules={[
@@ -692,7 +651,6 @@ const AdminCoursePage = () => {
                                 />
                             </Form.Item>
 
-                            {/* Cột 1: Đánh giá */}
                             <Form.Item name="danhGia" className="mb-3.5">
                                 <Input
                                     type="number"
@@ -707,7 +665,6 @@ const AdminCoursePage = () => {
                                 />
                             </Form.Item>
 
-                            {/* Cột 2: Lượt xem */}
                             <Form.Item name="luotXem" className="mb-3.5">
                                 <Input
                                     type="number"
@@ -722,7 +679,6 @@ const AdminCoursePage = () => {
                                 />
                             </Form.Item>
 
-                            {/* Cột 1: Người tạo */}
                             <Form.Item
                                 name="taiKhoanNguoiTao"
                                 className="mb-3.5"
@@ -742,7 +698,6 @@ const AdminCoursePage = () => {
                                 </div>
                             </Form.Item>
 
-                            {/* Cột 2: Chọn tệp hình ảnh */}
                             <div className="mb-3.5 flex items-center h-10">
                                 <label className="custom-file-upload flex items-center gap-2 cursor-pointer text-sm text-[#252525]">
                                     <span className="file-btn">Chọn tệp</span>
@@ -758,7 +713,6 @@ const AdminCoursePage = () => {
                                 </label>
                             </div>
 
-                            {/* Cột 1: Mã nhóm */}
                             <Form.Item name="maNhom" className="mb-4">
                                 <div className="modal-select-group flex items-stretch">
                                     <span className="select-addon flex items-center justify-center">
@@ -776,14 +730,12 @@ const AdminCoursePage = () => {
                             </Form.Item>
                         </div>
 
-                        {/* Khung Mô tả khóa học phía dưới */}
                         <div className="course-desc-box border border-gray-200 rounded-sm overflow-hidden mb-5">
                             <div className="bg-[#f3f4f6] px-4 py-2.5 text-base font-medium text-[#252525] border-b border-gray-200">
                                 Mô tả khóa học
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-12">
-                                {/* Cột trái: Ảnh preview khóa học */}
                                 <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-gray-200 p-4 flex items-center justify-center min-h-40 bg-white">
                                     <img
                                         src={previewImage}
@@ -792,7 +744,6 @@ const AdminCoursePage = () => {
                                     />
                                 </div>
 
-                                {/* Cột phải: Textarea nhập mô tả */}
                                 <div className="md:col-span-8">
                                     <Form.Item name="moTa" className="mb-0">
                                         <Input.TextArea
@@ -805,7 +756,6 @@ const AdminCoursePage = () => {
                             </div>
                         </div>
 
-                        {/* Hàng nút dưới cùng */}
                         <div className="flex items-center justify-end gap-2.5">
                             <button type="submit" className="btn-modal-primary">
                                 {editingCourse ? "CẬP NHẬT" : "Thêm khóa học"}
@@ -822,7 +772,6 @@ const AdminCoursePage = () => {
                 </div>
             </Modal>
 
-            {/* ==================== MODAL 2: GHI DANH HỌC VIÊN ==================== */}
             <Modal
                 open={isEnrollModalOpen}
                 onCancel={() => setIsEnrollModalOpen(false)}
@@ -833,7 +782,6 @@ const AdminCoursePage = () => {
                 className="admin-enroll-modal"
             >
                 <div className="space-y-5">
-                    {/* Hàng 1: Chọn người dùng + nút Ghi danh */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
                         <span className="text-lg font-medium text-[#252525] shrink-0">
                             Chọn người dùng
@@ -861,7 +809,6 @@ const AdminCoursePage = () => {
                         </button>
                     </div>
 
-                    {/* Hàng 2: Học viên chờ xác thực */}
                     <div className="pb-4 border-b border-gray-200">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                             <h3 className="text-lg font-medium text-[#252525]">
@@ -939,7 +886,6 @@ const AdminCoursePage = () => {
                         </table>
                     </div>
 
-                    {/* Hàng 3: Học viên đã tham gia khóa học */}
                     <div>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                             <h3 className="text-lg font-medium text-[#252525]">

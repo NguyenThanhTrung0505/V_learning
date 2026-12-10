@@ -23,7 +23,6 @@ import author3 from "../assets/images/author.avif";
 const BlogPage = () => {
     const [selectedTopic, setSelectedTopic] = useState("all");
 
-    // Danh sách bài viết chính (lưới 2 cột bên trái)
     const blogPosts = [
         {
             id: 1,
@@ -122,7 +121,6 @@ const BlogPage = () => {
         },
     ];
 
-    // Sidebar 1: Các chủ đề được đề xuất
     const suggestedTopics = [
         "Front-end / Mobile apps",
         "UI / UX / Design",
@@ -133,7 +131,6 @@ const BlogPage = () => {
         "Chủ đề khác",
     ];
 
-    // Sidebar 2: Bài đăng được đề xuất
     const suggestedPosts = [
         {
             id: 101,
@@ -167,7 +164,6 @@ const BlogPage = () => {
 
     return (
         <div className="blog-page">
-            {/* ==================== 1. BANNER TIÊU ĐỀ ==================== */}
             <section className="blog-banner">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-10">
                     <h1 className="text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
@@ -179,9 +175,7 @@ const BlogPage = () => {
                 </div>
             </section>
 
-            {/* ==================== 2. NỘI DUNG CHÍNH (2 CỘT) ==================== */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 py-8 pb-16">
-                {/* Tiêu đề nhỏ phía trên */}
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="flex items-center gap-2 text-sm font-bold text-[#252525] uppercase">
                         <FontAwesomeIcon
@@ -203,14 +197,12 @@ const BlogPage = () => {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* CỘT TRÁI (8/12): LƯỚI BÀI VIẾT 2 CỘT */}
                     <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-10">
                         {filteredPosts.map((post) => (
                             <article
                                 key={post.id}
                                 className="blog-card flex flex-col"
                             >
-                                {/* Ảnh thumbnail */}
                                 <Link
                                     to={`/blog/${post.id}`}
                                     className="block w-full h-56 bg-gray-100 overflow-hidden mb-3"
@@ -222,7 +214,6 @@ const BlogPage = () => {
                                     />
                                 </Link>
 
-                                {/* Tiêu đề bài viết */}
                                 <h3 className="text-[17px] font-bold text-[#252525] mb-2 leading-snug">
                                     <Link
                                         to={`/blog/${post.id}`}
@@ -232,7 +223,6 @@ const BlogPage = () => {
                                     </Link>
                                 </h3>
 
-                                {/* Thanh tương tác (trái) & Tác giả (phải) */}
                                 <div className="flex items-center justify-between text-xs text-[#8c8c8c] mb-3">
                                     <div className="flex items-center gap-3">
                                         <span className="flex items-center gap-1">
@@ -266,12 +256,10 @@ const BlogPage = () => {
                                     </div>
                                 </div>
 
-                                {/* Đoạn mô tả tóm tắt */}
                                 <p className="text-sm text-[#8c8c8c] leading-relaxed mb-4 line-clamp-3">
                                     {post.excerpt}
                                 </p>
 
-                                {/* Nút XEM THÊM màu vàng */}
                                 <div className="mt-auto">
                                     <Link
                                         to={`/blog/${post.id}`}
@@ -284,9 +272,7 @@ const BlogPage = () => {
                         ))}
                     </div>
 
-                    {/* CỘT PHẢI (4/12): SIDEBAR CHỦ ĐỀ & BÀI ĐĂNG ĐỀ XUẤT */}
                     <aside className="lg:col-span-4 space-y-8">
-                        {/* Box 1: Các chủ đề được đề xuất */}
                         <div className="sidebar-box">
                             <div className="sidebar-box__header">
                                 Các chủ đề được đề xuất
@@ -312,7 +298,6 @@ const BlogPage = () => {
                             </ul>
                         </div>
 
-                        {/* Box 2: Bài đăng được đề xuất */}
                         <div className="sidebar-box">
                             <div className="sidebar-box__header">
                                 Bài đăng được đề xuất

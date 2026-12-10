@@ -1,9 +1,8 @@
 @use "./main" as *;
 
 .about-page {
-    // Banner đầu trang
     .about-hero {
-        background-color: #1c282b; // Nền dự phòng nếu chưa thêm IMAGES.heroBg
+        background-color: #1c282b;
         background-size: cover;
         background-position: center;
         min-height: 360px;
@@ -15,7 +14,6 @@
         }
     }
 
-    // Hiệu ứng Drop Cap (chữ cái đầu tiên phóng to màu hồng như ảnh mẫu)
     .about-dropcap::first-letter {
         float: left;
         font-size: 46px;

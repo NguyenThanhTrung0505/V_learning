@@ -75,12 +75,11 @@ const Navbar = () => {
             {isScrolled && <div className="h-20.5"></div>}
 
             <header
-                className={`navbar-wrapper w-full bg-white transition-all duration-300 ${
+                className={`navbar-wrapper w-full bg-white px-0 transition-all duration-300 ${
                     isScrolled
                         ? "fixed top-0 left-0 right-0 z-50 shadow-md animate__animated animate__fadeInDown animate__faster"
                         : "relative z-40"
                 }`}
-                style={{ paddingLeft: "3rem", paddingRight: "3rem" }}
             >
                 <div className="max-w-full mx-auto px-4 md:px-10 h-20.5 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-4 lg:gap-6">
@@ -176,7 +175,6 @@ const Navbar = () => {
                         </ul>
                     </nav>
 
-                    {/* CỤM BÊN PHẢI: HIỂN THỊ AVATAR NẾU ĐÃ LOGIN, NGƯỢC LẠI HIỆN NÚT ĐĂNG NHẬP */}
                     <div className="flex items-center gap-3">
                         {user ? (
                             <div className="relative group flex items-center gap-2.5 cursor-pointer py-2">
@@ -242,7 +240,9 @@ const Navbar = () => {
                             type="button"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             aria-label="Mở menu"
-                            className="lg:hidden p-2 text-xl text-[#252525] hover:text-[#41b294] cursor-pointer"
+                            aria-expanded={mobileMenuOpen}
+                            aria-controls="navbar-mobile-menu"
+                            className="mobile-menu-toggle lg:hidden min-h-11 min-w-11 p-2 text-xl text-[#252525] hover:text-[#41b294] cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faBars} />
                         </button>
@@ -250,7 +250,10 @@ const Navbar = () => {
                 </div>
 
                 {mobileMenuOpen && (
-                    <div className="lg:hidden bg-white border-t border-gray-100 px-6 py-4 shadow-lg space-y-3">
+                    <div
+                        id="navbar-mobile-menu"
+                        className="mobile-menu-panel lg:hidden bg-white border-t border-gray-100 px-6 py-4 shadow-lg space-y-3"
+                    >
                         <form
                             onSubmit={handleSearch}
                             className="search-box flex sm:hidden items-center mb-3"

@@ -8,11 +8,9 @@ import { toast } from "react-toastify";
 
 const ForgotPasswordPage = () => {
     const navigate = useNavigate();
-    // step 1: Nhập Email | step 2: Nhập OTP & Mật khẩu mới
     const [step, setStep] = useState(1);
     const [submittedEmail, setSubmittedEmail] = useState("");
 
-    // ==================== BƯỚC 1: GỬI EMAIL NHẬN MÃ OTP ====================
     const emailFormik = useFormik({
         initialValues: {
             email: "",
@@ -24,8 +22,6 @@ const ForgotPasswordPage = () => {
         }),
         onSubmit: async (values, { setSubmitting }) => {
             try {
-                // TODO: Gọi API gửi mã OTP về email tại đây
-
                 setSubmittedEmail(values.email);
                 toast.success("Mã xác nhận đã được gửi đến email của bạn!");
                 setStep(2);
@@ -40,7 +36,6 @@ const ForgotPasswordPage = () => {
         },
     });
 
-    // ==================== BƯỚC 2: ĐẶT LẠI MẬT KHẨU MỚI ====================
     const resetFormik = useFormik({
         initialValues: {
             otp: "",
@@ -63,8 +58,6 @@ const ForgotPasswordPage = () => {
         }),
         onSubmit: async (values, { setSubmitting }) => {
             try {
-                // TODO: Gọi API xác nhận OTP và đổi mật khẩu tại đây
-
                 toast.success(
                     "Đặt lại mật khẩu thành công! Vui lòng đăng nhập.",
                 );
@@ -83,10 +76,8 @@ const ForgotPasswordPage = () => {
         },
     });
 
-    // Hàm gửi lại mã OTP
     const handleResendOtp = async () => {
         try {
-            // TODO: Gọi lại API gửi OTP với submittedEmail
             toast.info(`Đã gửi lại mã xác nhận tới ${submittedEmail}`);
         } catch {
             toast.error("Không thể gửi lại mã lúc này, vui lòng thử lại!");
@@ -101,7 +92,6 @@ const ForgotPasswordPage = () => {
             <Card className="login-card shadow-2xl w-full max-w-md border-none overflow-hidden z-10">
                 <div className="flex flex-col justify-center items-center bg-white px-6 md:px-10 py-8">
                     {step === 1 ? (
-                        /* ==================== GIAO DIỆN BƯỚC 1 ==================== */
                         <>
                             <h1 className="text-2xl md:text-3xl font-bold text-[#252525] mb-2 uppercase text-center">
                                 Quên mật khẩu
@@ -152,7 +142,6 @@ const ForgotPasswordPage = () => {
                             </form>
                         </>
                     ) : (
-                        /* ==================== GIAO DIỆN BƯỚC 2 ==================== */
                         <>
                             <h1 className="text-2xl md:text-3xl font-bold text-[#252525] mb-2 uppercase text-center">
                                 Đặt lại mật khẩu
@@ -169,7 +158,6 @@ const ForgotPasswordPage = () => {
                                 className="w-full"
                                 autoComplete="off"
                             >
-                                {/* Mã OTP */}
                                 <div className="mb-3">
                                     <Input
                                         name="otp"
@@ -194,7 +182,6 @@ const ForgotPasswordPage = () => {
                                         )}
                                 </div>
 
-                                {/* Mật khẩu mới */}
                                 <div className="mb-3">
                                     <Input.Password
                                         name="matKhauMoi"
@@ -218,7 +205,6 @@ const ForgotPasswordPage = () => {
                                         )}
                                 </div>
 
-                                {/* Xác nhận mật khẩu mới */}
                                 <div className="mb-4">
                                     <Input.Password
                                         name="xacNhanMatKhau"
@@ -279,7 +265,6 @@ const ForgotPasswordPage = () => {
                         </>
                     )}
 
-                    {/* Nút quay lại trang Đăng nhập */}
                     <div className="text-center mt-2">
                         <span
                             onClick={() => navigate("/auth/login")}

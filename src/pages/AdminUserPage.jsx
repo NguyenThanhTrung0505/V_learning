@@ -19,33 +19,27 @@ import courseApi from "../services/courseApi";
 import { toast } from "react-toastify";
 
 const IMAGES = {
-    adminAvatar: null, // Điền đường dẫn ảnh avatar admin góc trên phải
+    adminAvatar: null,
 };
 
 const AdminUserPage = () => {
     const [form] = Form.useForm();
 
-    // State tìm kiếm & phân trang
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 5;
 
-    // State Modal Thêm / Sửa người dùng
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState(null);
 
-    // State Modal Ghi danh khóa học cho người dùng
     const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
     const [enrollingUser, setEnrollingUser] = useState(null);
     const [selectedCourseId, setSelectedCourseId] = useState(undefined);
 
-    // Danh sách khóa học chưa ghi danh (dùng cho dropdown Chọn khóa học)
     const [unregisteredCourses, setUnregisteredCourses] = useState([]);
 
-    // Danh sách khóa học chờ xác thực của user đang chọn
     const [pendingCourses, setPendingCourses] = useState([]);
 
-    // Danh sách khóa học đã ghi danh của user đang chọn
     const [approvedCourses, setApprovedCourses] = useState([]);
 
     const [users, setUsers] = useState([]);
@@ -55,13 +49,19 @@ const AdminUserPage = () => {
         return Array.isArray(res.data) ? res.data : res.data?.content || [];
     }, []);
 
-    const refreshUsers = useCallback(async (keyword = "") => {
-        try {
-            setUsers(await fetchUsers(keyword));
-        } catch (error) {
-            toast.error(error?.response?.data?.content || "Không thể tải danh sách người dùng");
-        }
-    }, [fetchUsers]);
+    const refreshUsers = useCallback(
+        async (keyword = "") => {
+            try {
+                setUsers(await fetchUsers(keyword));
+            } catch (error) {
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải danh sách người dùng",
+                );
+            }
+        },
+        [fetchUsers],
+    );
 
     useEffect(() => {
         let isCurrent = true;
@@ -97,7 +97,6 @@ const AdminUserPage = () => {
         currentPage * pageSize,
     );
 
-    // ==================== XỬ LÝ MODAL THÊM / SỬA ====================
     const handleOpenAddModal = () => {
         setEditingUser(null);
         form.resetFields();
@@ -110,7 +109,7 @@ const AdminUserPage = () => {
             taiKhoan: user.taiKhoan,
             hoTen: user.hoTen,
             email: user.email,
-            matKhau: "", // Để trống mật khẩu khi sửa như ảnh mẫu
+            matKhau: "",
             soDt: user.soDt,
             maLoaiNguoiDung: user.maLoaiNguoiDung,
         });
@@ -131,7 +130,10 @@ const AdminUserPage = () => {
             form.resetFields();
             await refreshUsers(searchTerm);
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Thao tác người dùng thất bại");
+            toast.error(
+                error?.response?.data?.content ||
+                    "Thao tác người dùng thất bại",
+            );
         }
     };
 
@@ -141,11 +143,12 @@ const AdminUserPage = () => {
             toast.success("Xóa người dùng thành công");
             await refreshUsers(searchTerm);
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Xóa người dùng thất bại");
+            toast.error(
+                error?.response?.data?.content || "Xóa người dùng thất bại",
+            );
         }
     };
 
-    // ==================== XỬ LÝ MODAL GHI DANH ====================
     const handleOpenEnrollModal = async (user) => {
         setEnrollingUser(user);
         setSelectedCourseId(undefined);
@@ -155,14 +158,33 @@ const AdminUserPage = () => {
         try {
             const [unregistered, pending, approved] = await Promise.all([
                 userApi.layDanhSachKhoaHocChuaGhiDanh(user.taiKhoan),
-                userApi.layDanhSachKhoaHocChoXetDuyet({ taiKhoan: user.taiKhoan }),
-                userApi.layDanhSachKhoaHocDaXetDuyet({ taiKhoan: user.taiKhoan }),
+                userApi.layDanhSachKhoaHocChoXetDuyet({
+                    taiKhoan: user.taiKhoan,
+                }),
+                userApi.layDanhSachKhoaHocDaXetDuyet({
+                    taiKhoan: user.taiKhoan,
+                }),
             ]);
-            setUnregisteredCourses(Array.isArray(unregistered.data) ? unregistered.data : unregistered.data?.content || []);
-            setPendingCourses(Array.isArray(pending.data) ? pending.data : pending.data?.content || []);
-            setApprovedCourses(Array.isArray(approved.data) ? approved.data : approved.data?.content || []);
+            setUnregisteredCourses(
+                Array.isArray(unregistered.data)
+                    ? unregistered.data
+                    : unregistered.data?.content || [],
+            );
+            setPendingCourses(
+                Array.isArray(pending.data)
+                    ? pending.data
+                    : pending.data?.content || [],
+            );
+            setApprovedCourses(
+                Array.isArray(approved.data)
+                    ? approved.data
+                    : approved.data?.content || [],
+            );
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Không thể tải danh sách ghi danh");
+            toast.error(
+                error?.response?.data?.content ||
+                    "Không thể tải danh sách ghi danh",
+            );
         }
     };
 
@@ -177,7 +199,9 @@ const AdminUserPage = () => {
             setSelectedCourseId(undefined);
             await handleOpenEnrollModal(enrollingUser);
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Ghi danh khóa học thất bại");
+            toast.error(
+                error?.response?.data?.content || "Ghi danh khóa học thất bại",
+            );
         }
     };
 
@@ -190,7 +214,9 @@ const AdminUserPage = () => {
             toast.success("Xác thực ghi danh thành công");
             await handleOpenEnrollModal(enrollingUser);
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Xác thực ghi danh thất bại");
+            toast.error(
+                error?.response?.data?.content || "Xác thực ghi danh thất bại",
+            );
         }
     };
 
@@ -203,14 +229,15 @@ const AdminUserPage = () => {
             toast.success("Hủy ghi danh thành công");
             await handleOpenEnrollModal(enrollingUser);
         } catch (error) {
-            toast.error(error?.response?.data?.content || "Hủy ghi danh thất bại");
+            toast.error(
+                error?.response?.data?.content || "Hủy ghi danh thất bại",
+            );
         }
     };
 
     return (
         <div className="admin-layout-wrapper min-h-screen flex p-3 md:p-4">
             <div className="admin-shell w-full bg-white rounded-xl shadow-xl flex overflow-hidden">
-                {/* 1. SIDEBAR TRÁI */}
                 <aside className="admin-sidebar w-24 sm:w-28 shrink-0 flex flex-col items-center gap-10 py-6 text-center select-none">
                     <Link
                         to="/"
@@ -257,7 +284,6 @@ const AdminUserPage = () => {
                     </nav>
                 </aside>
 
-                {/* 2. KHU VỰC NỘI DUNG BÊN PHẢI */}
                 <div className="flex-1 flex flex-col p-5 md:p-7 overflow-x-auto">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                         <button
@@ -281,11 +307,9 @@ const AdminUserPage = () => {
                             />
                         </div>
 
-                        {/* ==================== CHỖ NHÚNG AVATAR + MENU DROPDOWN ==================== */}
                         <AdminHeaderUser avatarSrc={IMAGES.adminAvatar} />
                     </div>
 
-                    {/* Bảng danh sách người dùng */}
                     <div className="overflow-x-auto border border-gray-200">
                         <table className="admin-table w-full border-collapse text-center">
                             <thead>
@@ -368,7 +392,6 @@ const AdminUserPage = () => {
                         </table>
                     </div>
 
-                    {/* Phân trang */}
                     <div className="admin-pagination flex justify-center mt-6">
                         <Pagination
                             current={currentPage}
@@ -390,7 +413,6 @@ const AdminUserPage = () => {
                 </div>
             </div>
 
-            {/* ==================== MODAL 1: THÔNG TIN NGƯỜI DÙNG (THÊM / SỬA) ==================== */}
             <Modal
                 open={isModalOpen}
                 onCancel={() => setIsModalOpen(false)}
@@ -411,7 +433,6 @@ const AdminUserPage = () => {
                         onFinish={handleSubmitUser}
                         autoComplete="off"
                     >
-                        {/* Tài khoản (Khóa khi sửa nhưng vẫn giữ nền trắng) */}
                         <Form.Item
                             name="taiKhoan"
                             rules={[
@@ -435,7 +456,6 @@ const AdminUserPage = () => {
                             />
                         </Form.Item>
 
-                        {/* Họ và tên */}
                         <Form.Item
                             name="hoTen"
                             rules={[
@@ -458,7 +478,6 @@ const AdminUserPage = () => {
                             />
                         </Form.Item>
 
-                        {/* Email */}
                         <Form.Item
                             name="email"
                             rules={[
@@ -485,7 +504,6 @@ const AdminUserPage = () => {
                             />
                         </Form.Item>
 
-                        {/* Mật khẩu + dòng nhắc màu đỏ khi Sửa */}
                         <Form.Item
                             name="matKhau"
                             rules={[
@@ -515,7 +533,6 @@ const AdminUserPage = () => {
                             />
                         </Form.Item>
 
-                        {/* Số điện thoại */}
                         <Form.Item
                             name="soDt"
                             rules={[
@@ -538,7 +555,6 @@ const AdminUserPage = () => {
                             />
                         </Form.Item>
 
-                        {/* Loại người dùng */}
                         <Form.Item
                             name="maLoaiNguoiDung"
                             rules={[
@@ -567,7 +583,6 @@ const AdminUserPage = () => {
                             </div>
                         </Form.Item>
 
-                        {/* Hàng nút dưới cùng */}
                         <div className="flex items-center justify-end gap-2.5 pt-1">
                             <button type="submit" className="btn-modal-primary">
                                 {editingUser ? "Cập nhật" : "Thêm người dùng"}
@@ -584,7 +599,6 @@ const AdminUserPage = () => {
                 </div>
             </Modal>
 
-            {/* ==================== MODAL 2: GHI DANH KHÓA HỌC ==================== */}
             <Modal
                 open={isEnrollModalOpen}
                 onCancel={() => setIsEnrollModalOpen(false)}
@@ -595,7 +609,6 @@ const AdminUserPage = () => {
                 className="admin-enroll-modal"
             >
                 <div className="space-y-5">
-                    {/* Hàng 1: Chọn khóa học + nút Ghi danh */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
                         <span className="text-lg font-medium text-[#252525] shrink-0">
                             Chọn khóa học
@@ -623,7 +636,6 @@ const AdminUserPage = () => {
                         </button>
                     </div>
 
-                    {/* Hàng 2: Bảng Khóa học chờ xác thực */}
                     <div className="pb-4 border-b border-gray-200">
                         <h3 className="text-lg font-medium text-[#252525] mb-3">
                             Khóa học chờ xác thực
@@ -686,7 +698,6 @@ const AdminUserPage = () => {
                         </table>
                     </div>
 
-                    {/* Hàng 3: Bảng Khóa học đã ghi danh */}
                     <div>
                         <h3 className="text-lg font-medium text-[#252525] mb-3">
                             Khóa học đã ghi danh
