@@ -1,0 +1,45 @@
+@use "./main" as *;
+
+.search-page {
+    .search-banner {
+        background-color: #ffd60a;
+    }
+
+    // Ô checkbox viền xanh bo góc giống ảnh mẫu
+    .checkbox-box {
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid #65ab99;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: $colorWhite;
+        color: $colorWhite;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+
+        &.checked {
+            background-color: $colorGlobal;
+            border-color: $colorGlobal;
+        }
+    }
+
+    .custom-checkbox-label:hover .checkbox-box {
+        border-color: $colorGlobal;
+    }
+
+    // Nút XEM CHI TIẾT màu vàng bên phải mỗi dòng kết quả
+    .btn-detail-search {
+        background-color: #ebc25b;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+
+        &:hover {
+            background-color: $colorSPrimary;
+            color: $colorWhite;
+        }
+    }
+}

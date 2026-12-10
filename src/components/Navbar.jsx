@@ -1,27 +1,43 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import {
+    faBars,
+    faMagnifyingGlass,
+    faUser,
+    faRightFromBracket,
+} from "@fortawesome/free-solid-svg-icons";
 import logo from "../assets/logo.png";
 import "../styles/navbar.scss";
+import courseApi from "../services/courseApi";
+import { toast } from "react-toastify";
+
+// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH AVATAR ====================
+const defaultUserAvatar = ""; // Điền ảnh avatar người dùng trên Navbar
+// ======================================================================
 
 const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [searchKeyword, setSearchKeyword] = useState("");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [courseCategories, setCourseCategories] = useState([]);
     const navigate = useNavigate();
 
-    // Danh sách danh mục khóa học xổ xuống (có thể thay bằng dữ liệu gọi từ API)
-    const courseCategories = [
-        { maDanhMuc: "BackEnd", tenDanhMuc: "LẬP TRÌNH BACKEND" },
-        { maDanhMuc: "Design", tenDanhMuc: "THIẾT KẾ WEB" },
-        { maDanhMuc: "DiDong", tenDanhMuc: "LẬP TRÌNH DI ĐỘNG" },
-        { maDanhMuc: "FrontEnd", tenDanhMuc: "LẬP TRÌNH FRONTEND" },
-        { maDanhMuc: "FullStack", tenDanhMuc: "LẬP TRÌNH FULL STACK" },
-        { maDanhMuc: "TuDuy", tenDanhMuc: "TƯ DUY LẬP TRÌNH" },
-    ];
+    // Lấy thông tin user đã đăng nhập từ localStorage (hoặc Zustand store của bạn)
+    const userLogin = JSON.parse(localStorage.getItem("USER_LOGIN") || "null");
 
-    // Danh sách mục con khi hover vào SỰ KIỆN
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const data = await courseApi.layDanhMucKhoaHoc();
+                setCourseCategories(data.data);
+            } catch (error) {
+                toast.error("Lỗi lấy danh mục khóa học:", error);
+            }
+        };
+        fetchCategories();
+    }, []);
+
     const eventItems = [
         { path: "/su-kien/sale-cuoi-nam", label: "SỰ KIỆN SALE CUỐI NĂM" },
         { path: "/su-kien/giang-sinh", label: "SỰ KIỆN GIÁNG SINH" },
@@ -46,6 +62,13 @@ const Navbar = () => {
         if (searchKeyword.trim()) {
             navigate(`/tim-kiem/${encodeURIComponent(searchKeyword.trim())}`);
         }
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem("USER_LOGIN");
+        localStorage.removeItem("ACCESS_TOKEN");
+        toast.success("Đăng xuất thành công!");
+        navigate("/auth/login");
     };
 
     return (
@@ -93,10 +116,8 @@ const Navbar = () => {
                         </form>
                     </div>
 
-                    {/* CỤM GIỮA: MENU ĐIỀU HƯỚNG (DESKTOP) */}
                     <nav className="hidden lg:flex items-center h-full">
                         <ul className="nav-menu flex items-center h-full gap-6 xl:gap-8">
-                            {/* Mục DANH MỤC có dropdown */}
                             <li className="nav-item dropdown-parent h-full flex items-center">
                                 <span className="nav-link active-category flex items-center gap-2 cursor-pointer">
                                     <FontAwesomeIcon icon={faBars} />
@@ -156,13 +177,53 @@ const Navbar = () => {
                         </ul>
                     </nav>
 
+                    {/* CỤM BÊN PHẢI: HIỂN THỊ AVATAR NẾU ĐÃ LOGIN, NGƯỢC LẠI HIỆN NÚT ĐĂNG NHẬP */}
                     <div className="flex items-center gap-3">
-                        <Link
-                            to="/auth/login"
-                            className="btnGlobal btn-login-nav"
-                        >
-                            ĐĂNG NHẬP
-                        </Link>
+                        {userLogin ? (
+                            <div className="relative group flex items-center gap-2.5 cursor-pointer py-2">
+                                <Link
+                                    to="/thong-tin-ca-nhan"
+                                    className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#41b294] bg-gray-100 block shrink-0"
+                                >
+                                    <img
+                                        src={
+                                            userLogin.avatar ||
+                                            defaultUserAvatar
+                                        }
+                                        alt={userLogin.hoTen || "User Avatar"}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </Link>
+
+                                {/* Menu xổ xuống khi hover vào Avatar */}
+                                <div className="absolute right-0 top-full w-48 bg-white shadow-lg border border-gray-100 rounded-md py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                    <Link
+                                        to="/thong-tin-ca-nhan"
+                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#252525] hover:bg-[#41b294] hover:text-white transition-colors"
+                                    >
+                                        <FontAwesomeIcon icon={faUser} />
+                                        <span>Thông tin cá nhân</span>
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faRightFromBracket}
+                                        />
+                                        <span>Đăng xuất</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <Link
+                                to="/auth/login"
+                                className="btnGlobal btn-login-nav"
+                            >
+                                ĐĂNG NHẬP
+                            </Link>
+                        )}
 
                         <button
                             type="button"
@@ -241,6 +302,15 @@ const Navbar = () => {
                             >
                                 THÔNG TIN
                             </Link>
+                            {userLogin && (
+                                <Link
+                                    to="/thong-tin-ca-nhan"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="text-[#41b294]"
+                                >
+                                    THÔNG TIN CÁ NHÂN
+                                </Link>
+                            )}
                         </div>
                     </div>
                 )}

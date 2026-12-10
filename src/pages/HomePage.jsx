@@ -20,7 +20,6 @@ import "../styles/home.scss";
 import sliderMain from "../assets/images/slider2.f170197b.png";
 import sliderSub1 from "../assets/images/paper_plane.93dfdbf5.png";
 import astronaut from "../assets/images/astronaut.3c90d598.png";
-import defaultCourse from "../assets/images/002-hourglass.548810be.png";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
 import counterStudents from "../assets/images/003-students.e1a7c67b.png";
 import counterCourses from "../assets/images/001-timetable.0e009173.png";
@@ -34,105 +33,66 @@ import instructor5 from "../assets/images/instrutor9.504ea6c5.jpg";
 import instructor6 from "../assets/images/instrutor10.89946c43.jpg";
 import instructor7 from "../assets/images/instrutor11.0387fe65.jpg";
 import studentReview from "../assets/images/avatarReview.2f5a1f3c.png";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
+import courseApi from "../services/courseApi";
 const HomePage = () => {
+    const defaultCourse =
+        "https://ectimes.wordpress.com/wp-content/uploads/2019/03/cac-ngon-ngu-lap-trinh-pho-bien-2.jpg";
     const CountUp =
         CountUpModule.default?.default ??
         CountUpModule.default ??
         CountUpModule;
-    // Dữ liệu mẫu cho 3 nhóm khóa học (bạn có thể thay bằng state gọi API)
-    const popularCourses = [
-        {
-            id: 1,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: false,
-        },
-        {
-            id: 2,
-            tag: "LẬP TRÌNH WEB",
-            title: "Khóa học lập trình web từ cơ bản đến nâng cao...",
-            img: defaultCourse,
-            isFavorite: false,
-        },
-        {
-            id: 3,
-            tag: "LẬP TRÌNH WEB",
-            title: "Xây dựng ứng dụng thực tế với React và API...",
-            img: defaultCourse,
-            isFavorite: false,
-        },
-        {
-            id: 4,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: false,
-        },
-    ];
+    const [popularCourses, setPopularCourses] = useState([]);
+    const [referenceCourses, setReferenceCourses] = useState([]);
+    const [reactCourses, setReactCourses] = useState([]);
 
-    const referenceCourses = [
-        {
-            id: 5,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 6,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 7,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 8,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-    ];
-
-    const reactCourses = [
-        {
-            id: 9,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 10,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 11,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-        {
-            id: 12,
-            tag: "LẬP TRÌNH WEB",
-            title: "Lập trình hiện đang là xu hướng trên toàn thế giới...",
-            img: defaultCourse,
-            isFavorite: true,
-        },
-    ];
+    useEffect(() => {
+        const fetchCourses = async () => {
+            try {
+                const response = await courseApi.layDanhSachKhoaHoc();
+                const popularArrayData = response.data.slice(0, 4);
+                const referenceArrayData = response.data.slice(4, 8);
+                const reactArrayData = response.data.slice(8, 12);
+                setPopularCourses(
+                    popularArrayData.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc,
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourse,
+                            isFavorite: false,
+                        };
+                    }),
+                );
+                setReferenceCourses(
+                    referenceArrayData.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc,
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourse,
+                            isFavorite: true,
+                        };
+                    }),
+                );
+                setReactCourses(
+                    reactArrayData.map((data) => {
+                        return {
+                            id: data.maKhoaHoc,
+                            tag: data.tenKhoaHoc,
+                            title: data.moTa,
+                            img: data.hinhAnh ?? defaultCourse,
+                            isFavorite: true,
+                        };
+                    }),
+                );
+            } catch (error) {
+                toast.error("Lỗi lấy khóa học");
+            }
+        };
+        fetchCourses();
+    }, []);
 
     const instructors = [
         {
@@ -266,7 +226,6 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                {/* Popup hover: dán lại khối .course-popover cũ vào đây */}
                 <div className="course-popover">
                     <div className="course-popover__box">
                         <div className="flex items-center gap-3 mb-5">
@@ -336,7 +295,7 @@ const HomePage = () => {
                 )}
 
                 <img
-                    src={course.img}
+                    src={course.img || defaultCourse}
                     alt={course.title}
                     className="cardImgGlobal object-cover bg-gray-100"
                 />
@@ -345,7 +304,6 @@ const HomePage = () => {
                     {course.tag}
                 </span>
 
-                {/* Tiêu đề + giảng viên */}
                 <div className="popular-body">
                     <h6>{course.title}</h6>
 
@@ -359,7 +317,6 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                {/* Giá (trái) + rating (phải) */}
                 <div className="popular-footer">
                     <div>
                         <p className="price-old">
@@ -381,7 +338,6 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                {/* ===== Popup khi hover ===== */}
                 <div className="course-popover">
                     <div className="course-popover__box">
                         <div className="flex items-center gap-3 mb-5">

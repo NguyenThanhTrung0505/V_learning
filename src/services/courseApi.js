@@ -1,7 +1,6 @@
 import api from "./api";
 
 const courseApi = {
-    // 1. Lấy danh sách khóa học
     layDanhSachKhoaHoc: (tenKhoaHoc = "", maNhom = "GP01") => {
         return api.get("/QuanLyKhoaHoc/LayDanhSachKhoaHoc", {
             params: {
@@ -11,7 +10,6 @@ const courseApi = {
         });
     },
 
-    // 2. Lấy danh mục khóa học
     layDanhMucKhoaHoc: (tenDanhMuc = "") => {
         return api.get("/QuanLyKhoaHoc/LayDanhMucKhoaHoc", {
             params: {

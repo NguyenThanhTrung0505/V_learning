@@ -185,6 +185,25 @@
 
 .course-card {
     position: relative;
+    .popular-body h6,
+    .cardBodyGlobal h6 {
+        font-size: 13px !important;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #252525;
+        margin-bottom: 12px;
+        padding: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-word;
+        height: 40px;
+        min-height: 40px;
+        max-height: 42px;
+    }
 
     .course-popover {
         position: absolute;
@@ -268,14 +287,25 @@
 .course-card {
     .popular-body {
         padding: 14px 20px 8px;
-
-        h6 {
-            font-size: 17px;
-            font-weight: 700;
-            line-height: 1.35;
-            color: #252525;
-            margin-bottom: 14px;
-        }
+    }
+    .popular-body h6,
+    .cardBodyGlobal h6 {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #252525;
+        margin-bottom: 14px;
+        padding: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-word;
+        height: 38px;
+        min-height: 38px;
+        max-height: 42px;
     }
 
     .popular-instructor {

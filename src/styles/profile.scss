@@ -1,0 +1,221 @@
+@use "./main" as *;
+
+.profile-page {
+    .profile-banner {
+        background-color: #ffd60a;
+    }
+
+    // Pill "Hồ sơ cá nhân" dưới Avatar cột trái
+    .badge-profile {
+        background-color: #65ab99;
+        color: $colorWhite;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 7px 18px;
+        border-radius: 20px;
+    }
+
+    // Nút chuyển Tab ("Thông tin cá nhân" / "Khóa học")
+    .profile-tab-btn {
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        color: $colorText;
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+
+        &.active {
+            background-color: #65ab99;
+            color: $colorWhite;
+        }
+
+        &:not(.active):hover {
+            color: $colorGlobal;
+        }
+    }
+
+    // Nút CẬP NHẬT màu vàng
+    .btn-update-profile {
+        background-color: #ebc25b;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background-color: $colorSPrimary;
+        }
+    }
+
+    // Nhãn tên kỹ năng bên trái thanh progress (HTML, CSS, JS, REACT)
+    .skill-badge {
+        width: 54px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: $colorWhite;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 4px;
+    }
+
+    // Hiệu ứng sọc chéo cho thanh tiến độ kỹ năng
+    .skill-progress-striped {
+        background-image: linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.22) 25%,
+            transparent 25%,
+            transparent 50%,
+            rgba(255, 255, 255, 0.22) 50%,
+            rgba(255, 255, 255, 0.22) 75%,
+            transparent 75%,
+            transparent
+        );
+        background-size: 1rem 1rem;
+    }
+
+    // 6 thẻ thống kê màu xanh ngọc bo tròn góc phải dưới
+    .stat-pill {
+        background-color: #65ab99;
+        border-radius: 18px;
+        transition: transform 0.25s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+            transform: translateY(-2px);
+        }
+    }
+
+    // Nút HỦY KHÓA HỌC trong tab Khóa học
+    .btn-cancel-course {
+        background-color: #ebc25b;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #e53935;
+        }
+    }
+}
+
+// ==================== STYLE MODAL CHỈNH SỬA THÔNG TIN ====================
+.custom-profile-modal {
+    .ant-modal-content,
+    .ant-modal-container {
+        background-color: #0b162c !important;
+        background-image: var(--modal-bg) !important;
+        background-size: contain !important;
+        background-position: right bottom !important;
+        background-repeat: no-repeat !important;
+        border-radius: 4px !important;
+        padding: 0 !important;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .ant-modal-header {
+        background-color: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+        padding: 18px 24px !important;
+        margin-bottom: 0 !important;
+    }
+
+    .ant-modal-title {
+        color: #ffffff !important;
+        font-size: 20px !important;
+        font-weight: 700 !important;
+    }
+
+    .ant-modal-close {
+        top: 18px !important;
+        right: 20px !important;
+        color: #8c9ba5 !important;
+
+        &:hover {
+            color: #ffffff !important;
+            background: transparent !important;
+        }
+    }
+
+    .ant-modal-body {
+        padding: 20px 44px 28px !important;
+
+        @media (max-width: 576px) {
+            padding: 18px 24px 24px !important;
+        }
+    }
+
+    // Label màu trắng phía trên ô input
+    .ant-form-item-label > label {
+        color: #ffffff !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+
+        // Ẩn dấu sao đỏ mặc định của AntD cho gọn giống ảnh
+        &::before {
+            display: none !important;
+        }
+    }
+
+    // Ô input nền trắng viền xanh ngọc dày 2px
+    .modal-input {
+        height: 42px !important;
+        background-color: #ffffff !important;
+        border: 2px solid #65ab99 !important;
+        border-radius: 6px !important;
+        padding: 0 14px !important;
+        font-size: 15px !important;
+        color: #252525 !important;
+
+        input {
+            background-color: transparent !important;
+            font-size: 15px !important;
+        }
+
+        &:focus,
+        &:hover,
+        &.ant-input-affix-wrapper-focused {
+            border-color: #41b294 !important;
+            box-shadow: 0 0 0 2px rgba(65, 178, 148, 0.3) !important;
+        }
+    }
+
+    // Nút "Hoàn thành" màu xanh ngọc
+    .btn-modal-submit {
+        background-color: #65ab99;
+        color: #ffffff;
+        border: none;
+        padding: 10px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+
+        &:hover {
+            background-color: #41b294;
+        }
+    }
+
+    // Nút "Đóng" màu đỏ
+    .btn-modal-close {
+        background-color: #b83232;
+        color: #ffffff;
+        border: none;
+        padding: 10px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+
+        &:hover {
+            background-color: #d32f2f;
+        }
+    }
+}

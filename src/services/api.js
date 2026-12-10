@@ -1,9 +1,7 @@
 import axios from "axios";
-import dotenv from "dotenv";
-dotenv.config();
 
 const api = axios.create({
-    baseURL: process.env.API_URL,
+    baseURL: import.meta.env.VITE_API_URL,
     headers: {
         "Content-Type": "application/json",
     },
@@ -12,8 +10,7 @@ const api = axios.create({
 api.interceptors.request.use(
     function (config) {
         const accessToken = localStorage.getItem("accessToken");
-
-        config.headers.TokenCybersoft = process.env.TOKEN_CYBERSOFT;
+        config.headers.TokenCybersoft = import.meta.env.VITE_TOKEN_CYBERSOFT;
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;
         }
