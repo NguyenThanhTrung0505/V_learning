@@ -1,7 +1,7 @@
 import "../styles/login.scss";
 import { Card, Input, Button, Select } from "antd";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
@@ -10,6 +10,7 @@ import { useAuthStore } from "../stores/useAuthStore";
 
 const LoginPage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [isSignUp, setIsSignUp] = useState(false);
     const login = useAuthStore((state) => state.login);
 
@@ -25,13 +26,19 @@ const LoginPage = () => {
         onSubmit: async (values, { setSubmitting }) => {
             try {
                 const res = await userApi.dangNhap(values);
-                console.log(res);
                 const data = res.data;
                 login(data, data.accessToken);
                 toast.success("Đăng nhập thành công!");
 
                 setTimeout(() => {
-                    navigate("/");
+                    const redirectTo = location.state?.from;
+                    navigate(
+                        typeof redirectTo === "string" &&
+                            redirectTo.startsWith("/")
+                            ? redirectTo
+                            : "/",
+                        { replace: true },
+                    );
                 }, 1500);
             } catch (error) {
                 toast.error(

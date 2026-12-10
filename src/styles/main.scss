@@ -1,26 +1,69 @@
-$colorGlobal: #41b294;
-$colorFPrimary: #4caf50;
-$colorSPrimary: #f6ba35;
-$colorTPrimary: #ed85ab;
-$colorPLight: #80e27e;
-$colorPDark: #087f23;
-$colorWhite: #fff;
-$colorText: #252525;
-$colorTextCard: #8c8c8c;
-$colorbg: #f0f8ff;
+:root {
+    --color-primary: #41b294;
+    --color-primary-dark: #087f23;
+    --color-success: #4caf50;
+    --color-accent: #f6ba35;
+    --color-highlight: #ed85ab;
+    --color-highlight-light: #80e27e;
+    --color-white: #fff;
+    --color-text: #252525;
+    --color-text-muted: #8c8c8c;
+    --color-surface: #f0f8ff;
+    --font-body: "Roboto", sans-serif;
+    --space-section: 2.5rem;
+    --radius-card: 0.5rem;
+    --shadow-card: 0 0 10px 4px rgb(0 0 0 / 20%);
+    --focus-ring: 0 0 0 3px rgb(65 178 148 / 35%);
+
+    --colorGlobal: var(--color-primary);
+    --colorSPrimary: var(--color-accent);
+    --colorWhite: var(--color-white);
+    --colorText: var(--color-text);
+    --colorTextCard: var(--color-text-muted);
+}
+
+$colorGlobal: var(--color-primary);
+$colorFPrimary: var(--color-success);
+$colorSPrimary: var(--color-accent);
+$colorTPrimary: var(--color-highlight);
+$colorPLight: var(--color-highlight-light);
+$colorPDark: var(--color-primary-dark);
+$colorWhite: var(--color-white);
+$colorText: var(--color-text);
+$colorTextCard: var(--color-text-muted);
+$colorbg: var(--color-surface);
 $colorbgCourseDetail: hsla(0, 0%, 86.3%, 0.1411764705882353);
 
 * {
-    // margin: 0;
-    // padding: 0;
     box-sizing: border-box;
 }
 
 body {
-    font-family: "Roboto", sans-serif;
-    color: #252525;
-    color: var(--colorText);
+    font-family: var(--font-body);
+    color: var(--color-text);
     overflow-x: hidden;
+}
+
+@media (max-width: 1023px), (hover: none) {
+    .course-popover {
+        display: none;
+    }
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 body::-webkit-scrollbar {
@@ -78,14 +121,15 @@ a:hover {
     display: flex;
     flex-direction: column;
     transition: all 0.5s;
-    width: 280px;
-    min-width: 280px;
+    width: min(280px, 100%);
+    min-width: 0;
     min-height: 370px;
     word-wrap: break-word;
     background-color: #fff;
     background-clip: border-box;
     border: 1px solid rgba(0, 0, 0, 0.125);
-    box-shadow: 0 0 10px 4px rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
 }
 
 .cardGlobal > img {

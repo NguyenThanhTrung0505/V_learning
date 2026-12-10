@@ -11,25 +11,24 @@ import {
     faBriefcase,
     faCaretDown,
 } from "@fortawesome/free-solid-svg-icons";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
     const navigate = useNavigate();
+    const authUser = useAuthStore((state) => state.user);
+    const logout = useAuthStore((state) => state.logout);
     const [form] = Form.useForm();
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
-    // Đọc thông tin admin hiện tại từ localStorage
-    const [currentAdmin, setCurrentAdmin] = useState(() => {
-        const saved = JSON.parse(localStorage.getItem("USER_LOGIN") || "null");
-        return {
-            taiKhoan: saved?.taiKhoan || "gv_cat_01",
-            hoTen: saved?.hoTen || "Giáo Vụ Test",
-            email: saved?.email || "gvcat01@gmail.com",
-            soDt: saved?.soDt || saved?.soDT || "",
-            maLoaiNguoiDung: saved?.maLoaiNguoiDung || "GV",
-            maNhom: saved?.maNhom || "GP01",
-            avatar: saved?.avatar || avatarSrc,
-        };
-    });
+    const [currentAdmin, setCurrentAdmin] = useState(() => ({
+        taiKhoan: authUser?.taiKhoan || "",
+        hoTen: authUser?.hoTen || "",
+        email: authUser?.email || "",
+        soDt: authUser?.soDT || authUser?.soDt || "",
+        maLoaiNguoiDung: authUser?.maLoaiNguoiDung || "GV",
+        maNhom: authUser?.maNhom || "GP01",
+        avatar: authUser?.avatar || avatarSrc,
+    }));
 
     // Mở Modal và đổ sẵn thông tin của Admin hiện tại vào Form
     const handleOpenUpdateSelf = () => {
@@ -60,8 +59,7 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
 
     // Đăng xuất
     const handleLogout = () => {
-        localStorage.removeItem("USER_LOGIN");
-        localStorage.removeItem("ACCESS_TOKEN");
+        logout();
         navigate("/auth/login");
     };
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Form, Input } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -70,12 +70,12 @@ const ProfilePage = () => {
         { icon: faBook, label: "Bài tập", value: "100" },
     ];
 
-    const fetchAccountInfo = async () => {
-        try {
-            const res = await userApi.thongTinTaiKhoan();
-            const data = res.data?.content || res.data;
+    const fetchAccountInfo = useCallback(async () => {
+        const res = await userApi.thongTinTaiKhoan();
+        const data = res.data?.content || res.data;
 
-            setUserInfo({
+        return {
+            userInfo: {
                 taiKhoan: data.taiKhoan,
                 hoTen: data.hoTen,
                 email: data.email,
@@ -84,32 +84,45 @@ const ProfilePage = () => {
                 maLoaiNguoiDung: data.maLoaiNguoiDung,
                 tenLoaiNguoiDung:
                     data.maLoaiNguoiDung === "GV" ? "Giáo vụ" : "Học viên",
-            });
-
-            if (Array.isArray(data.chiTietKhoaHocGhiDanh)) {
-                setEnrolledCourses(
-                    data.chiTietKhoaHocGhiDanh.map((course) => ({
-                        maKhoaHoc: course.maKhoaHoc,
-                        tenKhoaHoc: course.tenKhoaHoc,
-                        moTa: course.moTa || "Khóa học lập trình thực chiến.",
-                        hinhAnh: course.hinhAnh || IMAGES.defaultCourse,
-                        giangVien: course.nguoiTao?.hoTen || "Giảng viên",
-                    })),
-                );
-            }
-        } catch (error) {
-            console.error(error);
-            toast.error("Không thể tải thông tin tài khoản!");
-        }
-    };
+            },
+            enrolledCourses: Array.isArray(data.chiTietKhoaHocGhiDanh)
+                ? data.chiTietKhoaHocGhiDanh.map((course) => ({
+                    maKhoaHoc: course.maKhoaHoc,
+                    tenKhoaHoc: course.tenKhoaHoc,
+                    moTa: course.moTa || "Khóa học lập trình thực chiến.",
+                    hinhAnh: course.hinhAnh || IMAGES.defaultCourse,
+                    giangVien: course.nguoiTao?.hoTen || "Giảng viên",
+                }))
+                : null,
+        };
+    }, []);
 
     useEffect(() => {
         if (!isAuthenticated) {
             navigate("/auth/login");
             return;
         }
-        fetchAccountInfo();
-    }, [isAuthenticated, navigate]);
+
+        let isCurrent = true;
+        fetchAccountInfo()
+            .then(({ userInfo: nextUserInfo, enrolledCourses: nextCourses }) => {
+                if (!isCurrent) return;
+                setUserInfo(nextUserInfo);
+                if (nextCourses) setEnrolledCourses(nextCourses);
+            })
+            .catch((error) => {
+                if (isCurrent) {
+                    toast.error(
+                        error?.response?.data?.content ||
+                            "Không thể tải thông tin tài khoản!",
+                    );
+                }
+            });
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [isAuthenticated, navigate, fetchAccountInfo]);
 
     const openUpdateModal = () => {
         form.setFieldsValue({
@@ -150,7 +163,6 @@ const ProfilePage = () => {
             toast.success("Cập nhật thông tin thành công!");
             setIsModalOpen(false);
         } catch (error) {
-            console.error(error);
             toast.error(
                 error?.response?.data?.content ||
                     "Cập nhật thất bại, vui lòng thử lại!",
@@ -171,7 +183,6 @@ const ProfilePage = () => {
             );
             toast.success("Hủy ghi danh khóa học thành công!");
         } catch (error) {
-            console.error(error);
             toast.error(
                 error?.response?.data?.content || "Hủy khóa học thất bại!",
             );

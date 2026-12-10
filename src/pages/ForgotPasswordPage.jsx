@@ -24,9 +24,7 @@ const ForgotPasswordPage = () => {
         }),
         onSubmit: async (values, { setSubmitting }) => {
             try {
-                console.log("Gửi yêu cầu OTP tới:", values.email);
                 // TODO: Gọi API gửi mã OTP về email tại đây
-                // await authService.forgotPassword(values.email);
 
                 setSubmittedEmail(values.email);
                 toast.success("Mã xác nhận đã được gửi đến email của bạn!");
@@ -65,21 +63,14 @@ const ForgotPasswordPage = () => {
         }),
         onSubmit: async (values, { setSubmitting }) => {
             try {
-                const payload = {
-                    email: submittedEmail,
-                    otp: values.otp,
-                    matKhauMoi: values.matKhauMoi,
-                };
-                console.log("Dữ liệu đặt lại mật khẩu:", payload);
                 // TODO: Gọi API xác nhận OTP và đổi mật khẩu tại đây
-                // await authService.resetPassword(payload);
 
                 toast.success(
                     "Đặt lại mật khẩu thành công! Vui lòng đăng nhập.",
                 );
 
                 setTimeout(() => {
-                    navigate("/login"); // Đổi lại route trang đăng nhập của bạn nếu khác
+                    navigate("/auth/login");
                 }, 1500);
             } catch (error) {
                 toast.error(
@@ -97,7 +88,7 @@ const ForgotPasswordPage = () => {
         try {
             // TODO: Gọi lại API gửi OTP với submittedEmail
             toast.info(`Đã gửi lại mã xác nhận tới ${submittedEmail}`);
-        } catch (error) {
+        } catch {
             toast.error("Không thể gửi lại mã lúc này, vui lòng thử lại!");
         }
     };

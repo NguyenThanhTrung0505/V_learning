@@ -1,16 +1,35 @@
-# React + Vite
+# V-Learning
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Ứng dụng web React để xem khóa học, quản lý tài khoản và quản trị khóa học/người dùng.
 
-Currently, two official plugins are available:
+## Công nghệ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 và Vite
+- React Router, Ant Design, SCSS/Tailwind CSS
+- Zustand, Axios
 
-## React Compiler
+## Cài đặt và chạy
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Cần cài Node.js và npm. Tại thư mục dự án, chạy:
 
-## Expanding the Oxlint configuration
+```sh
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Tạo file `.env` tại thư mục gốc và khai báo URL API cùng token header Cybersoft:
+
+```dotenv
+VITE_API_URL=<API base URL>
+VITE_TOKEN_CYBERSOFT=<Cybersoft token>
+```
+
+Các biến `VITE_*` được nhúng vào mã phía trình duyệt khi build; không dùng chúng để lưu bí mật riêng tư.
+
+```sh
+npm run dev
+npm run build
+npm run lint
+npm run preview
+```
+
+Backend không nằm trong repository này. Dự án hiện chưa cấu hình script test hoặc type-check.

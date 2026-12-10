@@ -15,6 +15,7 @@ import SearchPage from "./pages/SearchPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminUserPage from "./pages/AdminUserPage";
 import AdminCoursePage from "./pages/AdminCoursePage";
+import { RequireAdmin, RequireAuth } from "./components/RouteGuards";
 
 function App() {
     return (
@@ -42,15 +43,30 @@ function App() {
                 <Route path="/thong-tin" element={<AboutPage />} />
                 <Route path="/tim-kiem" element={<SearchPage />} />
                 <Route path="/tim-kiem/:keyword" element={<SearchPage />} />
-                <Route path="/thong-tin-ca-nhan" element={<ProfilePage />} />
+                <Route
+                    path="/thong-tin-ca-nhan"
+                    element={
+                        <RequireAuth>
+                            <ProfilePage />
+                        </RequireAuth>
+                    }
+                />
             </Route>
             <Route
                 path="/admin/quan-ly-nguoi-dung"
-                element={<AdminUserPage />}
+                element={
+                    <RequireAdmin>
+                        <AdminUserPage />
+                    </RequireAdmin>
+                }
             />
             <Route
                 path="/admin/quan-ly-khoa-hoc"
-                element={<AdminCoursePage />}
+                element={
+                    <RequireAdmin>
+                        <AdminCoursePage />
+                    </RequireAdmin>
+                }
             />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>

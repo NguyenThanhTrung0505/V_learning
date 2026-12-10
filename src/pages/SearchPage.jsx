@@ -47,8 +47,10 @@ const SearchPage = () => {
                     }),
                 );
             } catch (error) {
-                console.error(error);
-                toast.error("Lấy khóa học thất bại");
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải kết quả tìm kiếm.",
+                );
             }
         };
         getCourse();
@@ -262,9 +264,9 @@ const SearchPage = () => {
                             {filteredCourses.map((course) => (
                                 <div
                                     key={course.id}
-                                    className="search-result-row flex flex-col md:flex-row items-start md:items-center justify-between gap-5 pb-6 border-b border-gray-100"
+                                    className="search-result-row flex min-w-0 flex-col md:flex-row items-start md:items-center justify-between gap-5 pb-6 border-b border-gray-100"
                                 >
-                                    <div className="flex flex-col sm:flex-row items-start gap-5 flex-1">
+                                    <div className="flex w-full min-w-0 flex-col sm:flex-row items-start gap-5 flex-1 md:w-auto">
                                         <Link
                                             to={`/chi-tiet/${course.id}`}
                                             className="w-full sm:w-64 h-40 bg-gray-100 overflow-hidden shrink-0 block"
@@ -276,8 +278,8 @@ const SearchPage = () => {
                                             />
                                         </Link>
 
-                                        <div className="flex-1">
-                                            <h3 className="text-base font-bold text-[#252525] mb-1.5">
+                                        <div className="w-full flex-1 min-w-0 break-words sm:w-auto">
+                                            <h3 className="text-base font-bold text-[#252525] mb-1.5 break-words">
                                                 <Link
                                                     to={`/chi-tiet/${course.id}`}
                                                     className="hover:text-[#41b294] transition-colors"
@@ -286,7 +288,7 @@ const SearchPage = () => {
                                                 </Link>
                                             </h3>
 
-                                            <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5">
+                                            <p className="text-sm text-[#8c8c8c] leading-relaxed mb-2.5 break-words">
                                                 {course.description}
                                             </p>
 

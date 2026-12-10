@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faGraduationCap,
@@ -22,9 +22,15 @@ import defaultCourse from "../assets/images/002-hourglass.548810be.png";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
 import { toast } from "react-toastify";
 import courseApi from "../services/courseApi";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const CourseDetailPage = () => {
     const { maKhoaHoc } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const user = useAuthStore((state) => state.user);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const token = useAuthStore((state) => state.token);
     const [couponCode, setCouponCode] = useState("");
     const [courseInfo, setCourseInfo] = useState([]);
     const [relatedCourses, setRelatedCourses] = useState([]);
@@ -50,8 +56,10 @@ const CourseDetailPage = () => {
                     moTa: res.data.moTa,
                 });
             } catch (error) {
-                console.error(error);
-                toast.error("Lỗi lấy chi tiết khóa học");
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải chi tiết khóa học.",
+                );
             }
         };
         getCourseDetail();
@@ -74,8 +82,10 @@ const CourseDetailPage = () => {
                     }),
                 );
             } catch (error) {
-                console.error(error);
-                toast.error("Lấy khóa học không thành công");
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải khóa học liên quan.",
+                );
             }
         };
         getRelatedCourses();
@@ -144,11 +154,26 @@ const CourseDetailPage = () => {
     ];
 
     const handleRegisterCourse = async () => {
+        if (!isAuthenticated || !token || !user?.taiKhoan) {
+            toast.info("Vui lòng đăng nhập để đăng ký khóa học");
+            navigate("/auth/login", {
+                state: {
+                    from: location.pathname + location.search,
+                },
+            });
+            return;
+        }
+
         try {
-            await courseApi.dangKyKhoaHoc({ maKhoaHoc, taiKhoan });
+            await courseApi.dangKyKhoaHoc({
+                maKhoaHoc,
+                taiKhoan: user.taiKhoan,
+            });
             toast.success("Đăng ký thành công");
         } catch (error) {
-            toast.error("Đăng ký không thành công");
+            toast.error(
+                error?.response?.data?.content || "Đăng ký không thành công",
+            );
         }
     };
 

@@ -95,8 +95,10 @@ const CoursesPage = () => {
                     }),
                 );
             } catch (error) {
-                console.error(error);
-                toast.error("Lỗi lấy khóa học");
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải danh sách khóa học.",
+                );
             }
         };
         getCourse();

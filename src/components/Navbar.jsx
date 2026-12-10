@@ -6,6 +6,7 @@ import {
     faMagnifyingGlass,
     faUser,
     faRightFromBracket,
+    faBriefcase,
 } from "@fortawesome/free-solid-svg-icons";
 import logo from "../assets/logo.png";
 import "../styles/navbar.scss";
@@ -13,6 +14,7 @@ import courseApi from "../services/courseApi";
 import { toast } from "react-toastify";
 import defaultUserAvatar from "../assets/images/instrutor5.2e4bd1e6.jpg";
 import { useAuthStore } from "../stores/useAuthStore";
+import { isAdminRole } from "./authRoles";
 
 const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -201,6 +203,19 @@ const Navbar = () => {
                                         />
                                         <span>Thông tin cá nhân</span>
                                     </Link>
+                                    {isAdminRole(user.maLoaiNguoiDung) && (
+                                        <Link
+                                            to="/admin/quan-ly-khoa-hoc"
+                                            className="flex items-center justify-start gap-2.5 px-4 py-2.5 text-sm text-[#252525] hover:bg-[#41b294] hover:text-white transition-colors"
+                                            style={{ paddingLeft: "1rem" }}
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faBriefcase}
+                                                className="w-4 text-center"
+                                            />
+                                            <span>Trang quản trị</span>
+                                        </Link>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={handleLogout}
@@ -307,6 +322,15 @@ const Navbar = () => {
                                     className="text-[#41b294]"
                                 >
                                     THÔNG TIN CÁ NHÂN
+                                </Link>
+                            )}
+                            {isAdminRole(user?.maLoaiNguoiDung) && (
+                                <Link
+                                    to="/admin/quan-ly-khoa-hoc"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="text-[#41b294]"
+                                >
+                                    TRANG QUẢN TRỊ
                                 </Link>
                             )}
                         </div>

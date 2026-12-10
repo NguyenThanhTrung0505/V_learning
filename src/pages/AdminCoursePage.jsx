@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { Modal, Form, Input, Select, Pagination } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -9,23 +9,24 @@ import {
     faGear,
     faCalendarDays,
     faEye,
-    faRightFromBracket,
     faLayerGroup,
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/adminUser.scss";
 import "../styles/adminCourse.scss";
 import AdminHeaderUser from "../components/AdminHeaderUser";
+import { useAuthStore } from "../stores/useAuthStore";
+import courseApi from "../services/courseApi";
+import userApi from "../services/userApi";
+import { toast } from "react-toastify";
 
-// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH CỦA BẠN ====================
 const IMAGES = {
     adminAvatar: null, // Avatar admin góc trên phải
     defaultCourseImg: null, // Ảnh thumbnail khóa học mặc định trong bảng
     reactPlaceholder: null, // Ảnh logo React mặc định ở khung Mô tả khóa học khi Thêm mới
 };
-// =========================================================================
 
 const AdminCoursePage = () => {
-    const navigate = useNavigate();
+    const authUser = useAuthStore((state) => state.user);
     const [form] = Form.useForm();
 
     // State tìm kiếm & phân trang danh sách khóa học
@@ -40,6 +41,7 @@ const AdminCoursePage = () => {
     const [selectedFileName, setSelectedFileName] = useState(
         "Không có tệp nào được chọn",
     );
+    const [selectedFile, setSelectedFile] = useState(null);
 
     // State Modal Ghi danh học viên cho khóa học
     const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
@@ -49,82 +51,48 @@ const AdminCoursePage = () => {
     const [searchApprovedStudent, setSearchApprovedStudent] = useState("");
 
     // Danh sách học viên chưa ghi danh vào khóa học này (cho dropdown Chọn người dùng)
-    const [unregisteredUsers, setUnregisteredUsers] = useState([
-        { taiKhoan: "KhangHien", hoTen: "khang", soDt: "0921260695" },
-        { taiKhoan: "Admin03", hoTen: "Oanh", soDt: "0923654987" },
-        { taiKhoan: "User 123", hoTen: "Tester 4", soDt: "0987654321" },
-    ]);
+    const [unregisteredUsers, setUnregisteredUsers] = useState([]);
     const [pendingStudents, setPendingStudents] = useState([]);
     const [approvedStudents, setApprovedStudents] = useState([]);
 
-    const currentAdmin = JSON.parse(
-        localStorage.getItem("USER_LOGIN") || "null",
-    );
-    const adminName = currentAdmin?.taiKhoan || "gv_cat_01";
+    const adminName = authUser?.taiKhoan || "Admin";
 
-    // Dữ liệu mẫu danh sách khóa học (thay bằng state gọi API LayDanhSachKhoaHoc)
-    const [courses, setCourses] = useState([
-        {
-            maKhoaHoc: "",
-            tenKhoaHoc: "Javascripttttt",
-            hinhAnh: IMAGES.defaultCourseImg,
-            luotXem: 100,
-            danhGia: 0,
-            ngayTao: "10/10/2020",
-            maDanhMucKhoaHoc: "DiDong",
-            maNhom: "GP01",
-            moTa: "tuyệt cả là vời",
-            nguoiTao: { taiKhoan: "admin", hoTen: "admin" },
-        },
-        {
-            maKhoaHoc: ".100",
-            tenKhoaHoc: "Đằng sau",
-            hinhAnh: IMAGES.defaultCourseImg,
-            luotXem: 100,
-            danhGia: 5,
-            ngayTao: "12/10/2020",
-            maDanhMucKhoaHoc: "BackEnd",
-            maNhom: "GP01",
-            moTa: "Khóa học lập trình Backend chuyên sâu",
-            nguoiTao: { taiKhoan: "ducnguyen", hoTen: "Đức Nguyễn" },
-        },
-        {
-            maKhoaHoc: "000",
-            tenKhoaHoc: "C++3333geggggffgsdfg",
-            hinhAnh: IMAGES.defaultCourseImg,
-            luotXem: 100,
-            danhGia: 4,
-            ngayTao: "15/10/2020",
-            maDanhMucKhoaHoc: "TuDuy",
-            maNhom: "GP01",
-            moTa: "Tư duy lập trình C++ từ cơ bản đến nâng cao",
-            nguoiTao: { taiKhoan: "ducnguyen", hoTen: "Đức Nguyễn" },
-        },
-        {
-            maKhoaHoc: "000123456",
-            tenKhoaHoc: "Khóa học mớiđâhb",
-            hinhAnh: IMAGES.defaultCourseImg,
-            luotXem: 100,
-            danhGia: 5,
-            ngayTao: "20/10/2020",
-            maDanhMucKhoaHoc: "FrontEnd",
-            maNhom: "GP01",
-            moTa: "Lập trình Front-End chuyên nghiệp với ReactJS",
-            nguoiTao: { taiKhoan: "ducnguyen", hoTen: "Đức Nguyễn" },
-        },
-        {
-            maKhoaHoc: "09876788",
-            tenKhoaHoc: "gaga",
-            hinhAnh: IMAGES.defaultCourseImg,
-            luotXem: 100,
-            danhGia: 5,
-            ngayTao: "25/10/2020",
-            maDanhMucKhoaHoc: "FullStack",
-            maNhom: "GP01",
-            moTa: "Đằng sau những API thực tế",
-            nguoiTao: { taiKhoan: "ducnguyen", hoTen: "Đức Nguyễn" },
-        },
-    ]);
+    const [courses, setCourses] = useState([]);
+
+    const fetchCourses = useCallback(async (keyword = "") => {
+        const res = await courseApi.layDanhSachKhoaHoc(keyword);
+        return Array.isArray(res.data) ? res.data : res.data?.content || [];
+    }, []);
+
+    const refreshCourses = useCallback(async (keyword = "") => {
+        try {
+            setCourses(await fetchCourses(keyword));
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content ||
+                    "Không thể tải danh sách khóa học",
+            );
+        }
+    }, [fetchCourses]);
+
+    useEffect(() => {
+        let isCurrent = true;
+        fetchCourses(searchTerm)
+            .then((nextCourses) => {
+                if (isCurrent) setCourses(nextCourses);
+            })
+            .catch((error) => {
+                if (isCurrent) {
+                    toast.error(
+                        error?.response?.data?.content ||
+                            "Không thể tải danh sách khóa học",
+                    );
+                }
+            });
+        return () => {
+            isCurrent = false;
+        };
+    }, [fetchCourses, searchTerm]);
 
     const categoryOptions = [
         { value: "BackEnd", label: "Lập trình Backend-BackEnd" },
@@ -171,6 +139,7 @@ const AdminCoursePage = () => {
         form.resetFields();
         setPreviewImage(IMAGES.reactPlaceholder);
         setSelectedFileName("Không có tệp nào được chọn");
+        setSelectedFile(null);
         setIsModalOpen(true);
     };
 
@@ -189,6 +158,7 @@ const AdminCoursePage = () => {
         });
         setPreviewImage(course.hinhAnh || IMAGES.reactPlaceholder);
         setSelectedFileName("Không có tệp nào được chọn");
+        setSelectedFile(null);
         setIsModalOpen(true);
     };
 
@@ -196,6 +166,7 @@ const AdminCoursePage = () => {
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        setSelectedFile(file);
         setSelectedFileName(file.name);
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -204,51 +175,76 @@ const AdminCoursePage = () => {
         reader.readAsDataURL(file);
     };
 
-    const handleSubmitCourse = (values) => {
-        if (editingCourse) {
-            setCourses((prev) =>
-                prev.map((c) =>
-                    c.tenKhoaHoc === editingCourse.tenKhoaHoc
-                        ? {
-                              ...c,
-                              ...values,
-                              hinhAnh: previewImage,
-                              nguoiTao: {
-                                  taiKhoan: values.taiKhoanNguoiTao,
-                                  hoTen: values.taiKhoanNguoiTao,
-                              },
-                          }
-                        : c,
-                ),
+    const handleSubmitCourse = async (values) => {
+        const payload = {
+            ...values,
+            maNhom: values.maNhom || "GP01",
+            taiKhoanNguoiTao:
+                values.taiKhoanNguoiTao || authUser?.taiKhoan || adminName,
+            luotXem: Number(values.luotXem || 0),
+            danhGia: Number(values.danhGia || 0),
+        };
+
+        try {
+            if (editingCourse) {
+                if (selectedFile) {
+                    const formData = new FormData();
+                    Object.entries({ ...payload, hinhAnh: undefined }).forEach(
+                        ([key, value]) => {
+                            if (value !== undefined)
+                                formData.append(key, value);
+                        },
+                    );
+                    formData.append("file", selectedFile);
+                    await courseApi.capNhatKhoaHocUpload(formData);
+                } else {
+                    await courseApi.capNhatKhoaHoc({
+                        ...payload,
+                        hinhAnh: editingCourse.hinhAnh || "",
+                    });
+                }
+                toast.success("Cập nhật khóa học thành công");
+            } else {
+                if (selectedFile) {
+                    const formData = new FormData();
+                    Object.entries(payload).forEach(([key, value]) => {
+                        if (value !== undefined) formData.append(key, value);
+                    });
+                    formData.append("file", selectedFile);
+                    await courseApi.themKhoaHocUploadHinh(formData);
+                } else {
+                    await courseApi.themKhoaHoc({
+                        ...payload,
+                        hinhAnh: "",
+                    });
+                }
+                toast.success("Thêm khóa học thành công");
+            }
+            setIsModalOpen(false);
+            setSelectedFile(null);
+            form.resetFields();
+            await refreshCourses(searchTerm);
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content || "Thao tác khóa học thất bại",
             );
-            // Gọi API CapNhatKhoaHocUpload tại đây
-        } else {
-            setCourses((prev) => [
-                {
-                    ...values,
-                    hinhAnh: previewImage,
-                    nguoiTao: {
-                        taiKhoan: values.taiKhoanNguoiTao || adminName,
-                        hoTen: values.taiKhoanNguoiTao || adminName,
-                    },
-                },
-                ...prev,
-            ]);
-            // Gọi API ThemKhoaHocUploadHinh tại đây
         }
-        setIsModalOpen(false);
-        form.resetFields();
     };
 
-    const handleDeleteCourse = (course) => {
-        setCourses((prev) =>
-            prev.filter((c) => c.tenKhoaHoc !== course.tenKhoaHoc),
-        );
-        // Gọi API XoaKhoaHoc(course.maKhoaHoc) tại đây
+    const handleDeleteCourse = async (course) => {
+        try {
+            await courseApi.xoaKhoaHoc(course.maKhoaHoc);
+            toast.success("Xóa khóa học thành công");
+            await refreshCourses(searchTerm);
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content || "Xóa khóa học thất bại",
+            );
+        }
     };
 
     // ==================== XỬ LÝ MODAL GHI DANH HỌC VIÊN ====================
-    const handleOpenEnrollModal = (course) => {
+    const handleOpenEnrollModal = async (course) => {
         setEnrollingCourse(course);
         setSelectedUserAccount(undefined);
         setSearchPendingStudent("");
@@ -256,40 +252,87 @@ const AdminCoursePage = () => {
         setPendingStudents([]);
         setApprovedStudents([]);
         setIsEnrollModalOpen(true);
-    };
-
-    const handleEnrollStudent = () => {
-        if (!selectedUserAccount) return;
-        const userObj = unregisteredUsers.find(
-            (u) => u.taiKhoan === selectedUserAccount,
-        );
-        if (!userObj) return;
-
-        setApprovedStudents((prev) => [...prev, userObj]);
-        setUnregisteredUsers((prev) =>
-            prev.filter((u) => u.taiKhoan !== selectedUserAccount),
-        );
-        setSelectedUserAccount(undefined);
-    };
-
-    const handleApproveStudent = (student) => {
-        setPendingStudents((prev) =>
-            prev.filter((s) => s.taiKhoan !== student.taiKhoan),
-        );
-        setApprovedStudents((prev) => [...prev, student]);
-    };
-
-    const handleRemoveStudent = (student, source) => {
-        if (source === "pending") {
-            setPendingStudents((prev) =>
-                prev.filter((s) => s.taiKhoan !== student.taiKhoan),
+        try {
+            const [unregistered, pending, approved] = await Promise.all([
+                userApi.layDanhSachNguoiDungChuaGhiDanh({
+                    maKhoaHoc: course.maKhoaHoc,
+                }),
+                userApi.layDanhSachHocVienChoXetDuyet({
+                    maKhoaHoc: course.maKhoaHoc,
+                }),
+                userApi.layDanhSachHocVienKhoaHoc({
+                    maKhoaHoc: course.maKhoaHoc,
+                }),
+            ]);
+            setUnregisteredUsers(
+                Array.isArray(unregistered.data)
+                    ? unregistered.data
+                    : unregistered.data?.content || [],
             );
-        } else {
-            setApprovedStudents((prev) =>
-                prev.filter((s) => s.taiKhoan !== student.taiKhoan),
+            setPendingStudents(
+                Array.isArray(pending.data)
+                    ? pending.data
+                    : pending.data?.content || [],
+            );
+            setApprovedStudents(
+                Array.isArray(approved.data)
+                    ? approved.data
+                    : approved.data?.content || [],
+            );
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content ||
+                    "Không thể tải danh sách học viên",
             );
         }
-        setUnregisteredUsers((prev) => [...prev, student]);
+    };
+
+    const handleEnrollStudent = async () => {
+        if (!selectedUserAccount) return;
+        try {
+            await courseApi.ghiDanhKhoaHoc({
+                maKhoaHoc: enrollingCourse.maKhoaHoc,
+                taiKhoan: selectedUserAccount,
+            });
+            toast.success("Ghi danh học viên thành công");
+            setSelectedUserAccount(undefined);
+            await handleOpenEnrollModal(enrollingCourse);
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content || "Ghi danh học viên thất bại",
+            );
+        }
+    };
+
+    const handleApproveStudent = async (student) => {
+        try {
+            await courseApi.ghiDanhKhoaHoc({
+                maKhoaHoc: enrollingCourse.maKhoaHoc,
+                taiKhoan: student.taiKhoan,
+            });
+            toast.success("Xác thực học viên thành công");
+            await handleOpenEnrollModal(enrollingCourse);
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content || "Xác thực học viên thất bại",
+            );
+        }
+    };
+
+    const handleRemoveStudent = async (student) => {
+        try {
+            await courseApi.huyGhiDanh({
+                maKhoaHoc: enrollingCourse.maKhoaHoc,
+                taiKhoan: student.taiKhoan,
+            });
+            toast.success("Hủy ghi danh học viên thành công");
+            await handleOpenEnrollModal(enrollingCourse);
+        } catch (error) {
+            toast.error(
+                error?.response?.data?.content ||
+                    "Hủy ghi danh học viên thất bại",
+            );
+        }
     };
 
     const filteredPendingStudents = pendingStudents.filter(
@@ -307,26 +350,6 @@ const AdminCoursePage = () => {
                 .includes(searchApprovedStudent.toLowerCase()) ||
             s.soDt.includes(searchApprovedStudent),
     );
-
-    const handleLogout = () => {
-        localStorage.removeItem("USER_LOGIN");
-        localStorage.removeItem("ACCESS_TOKEN");
-        navigate("/auth/login");
-    };
-
-    const adminMenuItems = [
-        {
-            key: "profile",
-            label: <Link to="/thong-tin-ca-nhan">Thông tin cá nhân</Link>,
-            icon: <FontAwesomeIcon icon={faUser} />,
-        },
-        {
-            key: "logout",
-            label: <span onClick={handleLogout}>Đăng xuất</span>,
-            icon: <FontAwesomeIcon icon={faRightFromBracket} />,
-            danger: true,
-        },
-    ];
 
     return (
         <div className="admin-layout-wrapper min-h-screen flex p-3 md:p-4">
@@ -404,7 +427,7 @@ const AdminCoursePage = () => {
                             />
                         </div>
 
-                        <AdminHeaderUser avatarSrc="{IMAGES.adminAvatar}" />
+                        <AdminHeaderUser avatarSrc={IMAGES.adminAvatar} />
                     </div>
 
                     {/* Bảng danh sách khóa học */}
@@ -594,7 +617,7 @@ const AdminCoursePage = () => {
                             </Form.Item>
 
                             {/* Cột 1: Danh mục khóa học */}
-                            <Form.Item
+                            {/* <Form.Item
                                 name="maDanhMucKhoaHoc"
                                 rules={[
                                     {
@@ -617,7 +640,34 @@ const AdminCoursePage = () => {
                                         options={categoryOptions}
                                     />
                                 </div>
-                            </Form.Item>
+                            </Form.Item> */}
+                            <div className="mb-3.5">
+                                <div className="modal-select-group flex items-start">
+                                    <span className="select-addon flex items-center justify-center h-8">
+                                        <FontAwesomeIcon
+                                            icon={faBriefcase}
+                                            className="text-[#495057] w-4"
+                                        />
+                                    </span>
+                                    <Form.Item
+                                        name="maDanhMucKhoaHoc"
+                                        rules={[
+                                            {
+                                                required: true,
+                                                message:
+                                                    "Vui lòng chọn danh mục!",
+                                            },
+                                        ]}
+                                        className="flex-1 mb-0"
+                                    >
+                                        <Select
+                                            placeholder="Danh mục khóa học"
+                                            className="w-full modal-custom-select"
+                                            options={categoryOptions}
+                                        />
+                                    </Form.Item>
+                                </div>
+                            </div>
 
                             {/* Cột 2: Ngày tạo */}
                             <Form.Item

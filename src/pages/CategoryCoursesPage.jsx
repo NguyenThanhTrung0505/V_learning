@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faDesktop,
-    faStar,
     faClock,
     faCalendarDays,
     faSignal,
@@ -50,8 +49,10 @@ const CategoryCoursesPage = () => {
                     }),
                 );
             } catch (error) {
-                console.error(error);
-                toast.error(error);
+                toast.error(
+                    error?.response?.data?.content ||
+                        "Không thể tải khóa học theo danh mục.",
+                );
             }
         };
         getCourses();

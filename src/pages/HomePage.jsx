@@ -18,7 +18,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/home.scss";
 import sliderMain from "../assets/images/slider2.f170197b.png";
-import sliderSub1 from "../assets/images/paper_plane.93dfdbf5.png";
 import astronaut from "../assets/images/astronaut.3c90d598.png";
 import avatarMaker from "../assets/images/avatar2.bb9626e2.png";
 import counterStudents from "../assets/images/003-students.e1a7c67b.png";
@@ -33,7 +32,7 @@ import instructor5 from "../assets/images/instrutor9.504ea6c5.jpg";
 import instructor6 from "../assets/images/instrutor10.89946c43.jpg";
 import instructor7 from "../assets/images/instrutor11.0387fe65.jpg";
 import studentReview from "../assets/images/avatarReview.2f5a1f3c.png";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import courseApi from "../services/courseApi";
 const HomePage = () => {
@@ -87,7 +86,7 @@ const HomePage = () => {
                         };
                     }),
                 );
-            } catch (error) {
+            } catch {
                 toast.error("Lỗi lấy khóa học");
             }
         };

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Modal, Form, Input, Select, Pagination } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -14,12 +14,13 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/adminUser.scss";
 import AdminHeaderUser from "../components/AdminHeaderUser";
+import userApi from "../services/userApi";
+import courseApi from "../services/courseApi";
+import { toast } from "react-toastify";
 
-// ==================== CHỖ ĐIỀN ĐƯỜNG DẪN ẢNH CỦA BẠN ====================
 const IMAGES = {
     adminAvatar: null, // Điền đường dẫn ảnh avatar admin góc trên phải
 };
-// =========================================================================
 
 const AdminUserPage = () => {
     const [form] = Form.useForm();
@@ -39,14 +40,7 @@ const AdminUserPage = () => {
     const [selectedCourseId, setSelectedCourseId] = useState(undefined);
 
     // Danh sách khóa học chưa ghi danh (dùng cho dropdown Chọn khóa học)
-    const [unregisteredCourses, setUnregisteredCourses] = useState([
-        { maKhoaHoc: "KH01", tenKhoaHoc: "Lập trình Front-End chuyên nghiệp" },
-        {
-            maKhoaHoc: "KH02",
-            tenKhoaHoc: "Bootcamp FullStack NodeJS & ReactJS",
-        },
-        { maKhoaHoc: "KH03", tenKhoaHoc: "Tư duy lập trình và giải thuật" },
-    ]);
+    const [unregisteredCourses, setUnregisteredCourses] = useState([]);
 
     // Danh sách khóa học chờ xác thực của user đang chọn
     const [pendingCourses, setPendingCourses] = useState([]);
@@ -54,43 +48,39 @@ const AdminUserPage = () => {
     // Danh sách khóa học đã ghi danh của user đang chọn
     const [approvedCourses, setApprovedCourses] = useState([]);
 
-    const [users, setUsers] = useState([
-        {
-            taiKhoan: "KhangHien",
-            maLoaiNguoiDung: "HV",
-            hoTen: "khang",
-            email: "KhangHien@gmail.com",
-            soDt: "0921260695",
-        },
-        {
-            taiKhoan: "a a a a a",
-            maLoaiNguoiDung: "HV",
-            hoTen: "Test edit",
-            email: "aa1@gmail.com",
-            soDt: "0912345678",
-        },
-        {
-            taiKhoan: "Admin03",
-            maLoaiNguoiDung: "HV",
-            hoTen: "Oanh",
-            email: "Oanhphan@gmail.com",
-            soDt: "0923654987",
-        },
-        {
-            taiKhoan: "User 123",
-            maLoaiNguoiDung: "HV",
-            hoTen: "Tester 4",
-            email: "VOVANHUY@GMAIL.COM",
-            soDt: "0987654321",
-        },
-        {
-            taiKhoan: ".1",
-            maLoaiNguoiDung: "HV",
-            hoTen: "qtannnfdsafdaf",
-            email: "qtan@rmit.edu.vn",
-            soDt: "0379109025",
-        },
-    ]);
+    const [users, setUsers] = useState([]);
+
+    const fetchUsers = useCallback(async (keyword = "") => {
+        const res = await userApi.layDanhSachNguoiDung(keyword);
+        return Array.isArray(res.data) ? res.data : res.data?.content || [];
+    }, []);
+
+    const refreshUsers = useCallback(async (keyword = "") => {
+        try {
+            setUsers(await fetchUsers(keyword));
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Không thể tải danh sách người dùng");
+        }
+    }, [fetchUsers]);
+
+    useEffect(() => {
+        let isCurrent = true;
+        fetchUsers(searchTerm)
+            .then((nextUsers) => {
+                if (isCurrent) setUsers(nextUsers);
+            })
+            .catch((error) => {
+                if (isCurrent) {
+                    toast.error(
+                        error?.response?.data?.content ||
+                            "Không thể tải danh sách người dùng",
+                    );
+                }
+            });
+        return () => {
+            isCurrent = false;
+        };
+    }, [fetchUsers, searchTerm]);
 
     const filteredUsers = useMemo(() => {
         const kw = searchTerm.trim().toLowerCase();
@@ -127,75 +117,94 @@ const AdminUserPage = () => {
         setIsModalOpen(true);
     };
 
-    const handleSubmitUser = (values) => {
-        if (editingUser) {
-            setUsers((prev) =>
-                prev.map((u) =>
-                    u.taiKhoan === editingUser.taiKhoan
-                        ? { ...u, ...values }
-                        : u,
-                ),
-            );
-            // Gọi API CapNhatThongTinNguoiDung tại đây
-        } else {
-            setUsers((prev) => [{ ...values, maNhom: "GP01" }, ...prev]);
-            // Gọi API ThemNguoiDung tại đây
+    const handleSubmitUser = async (values) => {
+        const payload = { ...values, maNhom: "GP01" };
+        try {
+            if (editingUser) {
+                await userApi.capNhatThongTinNguoiDung(payload);
+                toast.success("Cập nhật người dùng thành công");
+            } else {
+                await userApi.themNguoiDung(payload);
+                toast.success("Thêm người dùng thành công");
+            }
+            setIsModalOpen(false);
+            form.resetFields();
+            await refreshUsers(searchTerm);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Thao tác người dùng thất bại");
         }
-        setIsModalOpen(false);
-        form.resetFields();
     };
 
-    const handleDeleteUser = (taiKhoan) => {
-        setUsers((prev) => prev.filter((u) => u.taiKhoan !== taiKhoan));
-        // Gọi API XoaNguoiDung tại đây
+    const handleDeleteUser = async (taiKhoan) => {
+        try {
+            await userApi.xoaNguoiDung(taiKhoan);
+            toast.success("Xóa người dùng thành công");
+            await refreshUsers(searchTerm);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Xóa người dùng thất bại");
+        }
     };
 
     // ==================== XỬ LÝ MODAL GHI DANH ====================
-    const handleOpenEnrollModal = (user) => {
+    const handleOpenEnrollModal = async (user) => {
         setEnrollingUser(user);
         setSelectedCourseId(undefined);
-        // Gọi 3 API lấy danh sách khóa học (chưa ghi danh / chờ xét duyệt / đã xét duyệt) theo user.taiKhoan tại đây
         setPendingCourses([]);
         setApprovedCourses([]);
         setIsEnrollModalOpen(true);
-    };
-
-    const handleEnrollCourse = () => {
-        if (!selectedCourseId) return;
-        const courseObj = unregisteredCourses.find(
-            (c) => c.maKhoaHoc === selectedCourseId,
-        );
-        if (!courseObj) return;
-
-        // Chuyển khóa học từ dropdown vào bảng đã ghi danh (hoặc chờ xác thực)
-        setApprovedCourses((prev) => [...prev, courseObj]);
-        setUnregisteredCourses((prev) =>
-            prev.filter((c) => c.maKhoaHoc !== selectedCourseId),
-        );
-        setSelectedCourseId(undefined);
-        // Gọi API GhiDanhKhoaHoc({ maKhoaHoc: selectedCourseId, taiKhoan: enrollingUser.taiKhoan })
-    };
-
-    const handleApprovePending = (course) => {
-        setPendingCourses((prev) =>
-            prev.filter((c) => c.maKhoaHoc !== course.maKhoaHoc),
-        );
-        setApprovedCourses((prev) => [...prev, course]);
-        // Gọi API GhiDanhKhoaHoc tại đây
-    };
-
-    const handleCancelEnrollment = (course, source) => {
-        if (source === "pending") {
-            setPendingCourses((prev) =>
-                prev.filter((c) => c.maKhoaHoc !== course.maKhoaHoc),
-            );
-        } else {
-            setApprovedCourses((prev) =>
-                prev.filter((c) => c.maKhoaHoc !== course.maKhoaHoc),
-            );
+        try {
+            const [unregistered, pending, approved] = await Promise.all([
+                userApi.layDanhSachKhoaHocChuaGhiDanh(user.taiKhoan),
+                userApi.layDanhSachKhoaHocChoXetDuyet({ taiKhoan: user.taiKhoan }),
+                userApi.layDanhSachKhoaHocDaXetDuyet({ taiKhoan: user.taiKhoan }),
+            ]);
+            setUnregisteredCourses(Array.isArray(unregistered.data) ? unregistered.data : unregistered.data?.content || []);
+            setPendingCourses(Array.isArray(pending.data) ? pending.data : pending.data?.content || []);
+            setApprovedCourses(Array.isArray(approved.data) ? approved.data : approved.data?.content || []);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Không thể tải danh sách ghi danh");
         }
-        setUnregisteredCourses((prev) => [...prev, course]);
-        // Gọi API HuyGhiDanh({ maKhoaHoc: course.maKhoaHoc, taiKhoan: enrollingUser.taiKhoan })
+    };
+
+    const handleEnrollCourse = async () => {
+        if (!selectedCourseId) return;
+        try {
+            await courseApi.ghiDanhKhoaHoc({
+                maKhoaHoc: selectedCourseId,
+                taiKhoan: enrollingUser.taiKhoan,
+            });
+            toast.success("Ghi danh khóa học thành công");
+            setSelectedCourseId(undefined);
+            await handleOpenEnrollModal(enrollingUser);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Ghi danh khóa học thất bại");
+        }
+    };
+
+    const handleApprovePending = async (course) => {
+        try {
+            await courseApi.ghiDanhKhoaHoc({
+                maKhoaHoc: course.maKhoaHoc,
+                taiKhoan: enrollingUser.taiKhoan,
+            });
+            toast.success("Xác thực ghi danh thành công");
+            await handleOpenEnrollModal(enrollingUser);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Xác thực ghi danh thất bại");
+        }
+    };
+
+    const handleCancelEnrollment = async (course) => {
+        try {
+            await courseApi.huyGhiDanh({
+                maKhoaHoc: course.maKhoaHoc,
+                taiKhoan: enrollingUser.taiKhoan,
+            });
+            toast.success("Hủy ghi danh thành công");
+            await handleOpenEnrollModal(enrollingUser);
+        } catch (error) {
+            toast.error(error?.response?.data?.content || "Hủy ghi danh thất bại");
+        }
     };
 
     return (
