@@ -1,7 +1,9 @@
 import axios from "axios";
+import dotenv from "dotenv";
+dotenv.config();
 
 const api = axios.create({
-    baseURL: "https://elearningnew.cybersoft.edu.vn/api",
+    baseURL: process.env.API_URL,
     headers: {
         "Content-Type": "application/json",
     },
@@ -10,7 +12,11 @@ const api = axios.create({
 api.interceptors.request.use(
     function (config) {
         const accessToken = localStorage.getItem("accessToken");
-        config.headers.Authorization = accessToken;
+
+        config.headers.TokenCybersoft = process.env.TOKEN_CYBERSOFT;
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
+        }
 
         return config;
     },
