@@ -1,0 +1,368 @@
+@use "./main" as *;
+.admin-layout-wrapper {
+    // Nền xanh ngọc nhạt bao quanh toàn bộ trang admin
+    background: linear-gradient(135deg, #86c7b5 0%, #6cb3a0 50%, #94d1c0 100%);
+
+    .admin-shell {
+        min-height: calc(100vh - 2rem);
+    }
+
+    // ==================== SIDEBAR TRÁI ====================
+    .admin-sidebar {
+        background: linear-gradient(180deg, #62a896 0%, #4e8c7c 100%);
+        color: #1e293b;
+
+        .sidebar-nav-item {
+            color: #1f2937;
+            transition: all 0.25s ease;
+
+            &:hover,
+            &.active {
+                color: $colorWhite;
+            }
+        }
+    }
+
+    // ==================== THANH CÔNG CỤ TRÊN ====================
+    .btn-add-user {
+        background-color: #65ab99;
+        color: $colorWhite;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 9px 16px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+        }
+    }
+
+    .admin-search-input {
+        height: 40px;
+        padding: 0 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        font-size: 14px;
+        color: $colorText;
+        outline: none;
+        transition: border-color 0.25s ease;
+
+        &::placeholder {
+            color: #8c8c8c;
+        }
+
+        &:focus {
+            border-color: $colorGlobal;
+            box-shadow: 0 0 0 2px rgba(65, 178, 148, 0.15);
+        }
+    }
+
+    // ==================== BẢNG DỮ LIỆU ====================
+    .admin-table {
+        font-size: 14px;
+        color: $colorText;
+
+        th,
+        td {
+            border: 1px solid #e5e7eb;
+            padding: 13px 12px;
+            vertical-align: middle;
+        }
+
+        thead th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            color: $colorText;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+
+            &:hover {
+                background-color: #f9fafb;
+            }
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 4px;
+            padding: 6px 11px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-enroll {
+            background-color: #65ab99;
+            color: $colorWhite;
+
+            &:hover {
+                background-color: $colorGlobal;
+            }
+        }
+
+        .btn-edit {
+            background-color: #ebc25b;
+            color: $colorText;
+
+            &:hover {
+                background-color: $colorSPrimary;
+            }
+        }
+
+        .btn-delete {
+            background-color: #c83e3e;
+            color: $colorWhite;
+
+            &:hover {
+                background-color: #b91c1c;
+            }
+        }
+    }
+
+    // ==================== PHÂN TRANG ====================
+    .admin-pagination {
+        .ant-pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ant-pagination-item,
+        .ant-pagination-prev,
+        .ant-pagination-next {
+            border: 1.5px solid #65ab99 !important;
+            border-radius: 5px !important;
+            min-width: 34px;
+            height: 34px;
+            line-height: 31px;
+            font-weight: 600;
+            font-size: 13px;
+            background-color: $colorWhite;
+
+            a,
+            span {
+                color: $colorText !important;
+                padding: 0 8px;
+                display: block;
+            }
+
+            &:hover {
+                background-color: $colorGlobal !important;
+                border-color: $colorGlobal !important;
+
+                a,
+                span {
+                    color: $colorWhite !important;
+                }
+            }
+        }
+
+        .ant-pagination-item-active {
+            background-color: #65ab99 !important;
+            border-color: #65ab99 !important;
+
+            a {
+                color: $colorWhite !important;
+            }
+        }
+    }
+}
+
+// ==================== STYLE MODAL THÔNG TIN NGƯỜI DÙNG ====================
+.admin-user-modal {
+    .ant-modal-content,
+    .ant-modal-container {
+        border-radius: 8px !important;
+        padding: 24px 28px !important;
+    }
+
+    // Input có addon icon bên trái giống Bootstrap Input Group
+    .modal-addon-input {
+        .ant-input-group-addon {
+            background-color: #e9ecef !important;
+            border-color: #ced4da !important;
+            padding: 0 12px !important;
+            border-top-left-radius: 4px !important;
+            border-bottom-left-radius: 4px !important;
+        }
+
+        .ant-input,
+        .ant-input-affix-wrapper {
+            height: 40px !important;
+            border-color: #ced4da !important;
+            border-top-right-radius: 4px !important;
+            border-bottom-right-radius: 4px !important;
+            font-size: 14px !important;
+
+            &:focus,
+            &:hover,
+            &.ant-input-affix-wrapper-focused {
+                border-color: $colorGlobal !important;
+                box-shadow: none !important;
+            }
+        }
+    }
+
+    // Select Loại người dùng có addon icon bên trái
+    .modal-select-group {
+        .select-addon {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-right: none;
+            padding: 0 12px;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .modal-custom-select {
+            .ant-select-selector {
+                height: 40px !important;
+                border-color: #ced4da !important;
+                border-top-left-radius: 0 !important;
+                border-bottom-left-radius: 0 !important;
+                border-top-right-radius: 4px !important;
+                border-bottom-right-radius: 4px !important;
+                display: flex;
+                align-items: center;
+                font-size: 14px !important;
+                box-shadow: none !important;
+            }
+
+            &:hover .ant-select-selector,
+            &.ant-select-focused .ant-select-selector {
+                border-color: $colorGlobal !important;
+            }
+        }
+    }
+
+    .btn-modal-primary {
+        background-color: #65ab99;
+        color: $colorWhite;
+        border: none;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+        }
+    }
+
+    .btn-modal-danger {
+        background-color: #c83e3e;
+        color: $colorWhite;
+        border: none;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: #b91c1c;
+        }
+    }
+}
+
+.admin-enroll-modal {
+    .ant-modal-content,
+    .ant-modal-container {
+        border-radius: 6px !important;
+        padding: 22px 26px !important;
+    }
+
+    .enroll-course-select {
+        .ant-select-selector {
+            height: 40px !important;
+            border-color: #ced4da !important;
+            border-radius: 4px !important;
+            display: flex;
+            align-items: center;
+            font-size: 14px !important;
+            box-shadow: none !important;
+        }
+
+        &:hover .ant-select-selector,
+        &.ant-select-focused .ant-select-selector {
+            border-color: $colorGlobal !important;
+        }
+    }
+
+    .enroll-table {
+        font-size: 14px;
+        color: $colorText;
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        thead th {
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 700;
+        }
+
+        .btn-action-sm {
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: $colorWhite;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-approve {
+            background-color: #65ab99;
+
+            &:hover {
+                background-color: $colorGlobal;
+            }
+        }
+
+        .btn-remove {
+            background-color: #c83e3e;
+
+            &:hover {
+                background-color: #b91c1c;
+            }
+        }
+    }
+
+    .btn-modal-primary {
+        background-color: #65ab99;
+        color: $colorWhite;
+        border: none;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+        }
+    }
+}
+
+.admin-user-modal {
+    .ant-form-item-explain-error {
+        font-size: 12px !important;
+        color: #dc2626 !important;
+        margin-top: 2px;
+    }
+    // ... giữ nguyên các style cũ bên dưới
+}

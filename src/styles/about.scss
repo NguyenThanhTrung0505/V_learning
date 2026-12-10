@@ -1,8 +1,4 @@
-$colorGlobal: #41b294;
-$colorSPrimary: #f6ba35;
-$colorTPrimary: #ed85ab;
-$colorWhite: #fff;
-$colorText: #252525;
+@use "./main" as *;
 
 .about-page {
     // Banner đầu trang

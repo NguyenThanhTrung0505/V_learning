@@ -1,0 +1,152 @@
+@use "./main" as *;
+
+// ==================== MODAL THÊM / CẬP NHẬT KHÓA HỌC ====================
+.admin-course-modal {
+    .ant-modal-content,
+    .ant-modal-container {
+        border-radius: 8px !important;
+        padding: 24px 28px !important;
+    }
+
+    .ant-form-item-explain-error {
+        font-size: 12px;
+        color: #dc2626;
+        margin-top: 2px;
+    }
+
+    // Input có addon icon bên trái
+    .modal-addon-input {
+        .ant-input-group-addon {
+            background-color: #e9ecef !important;
+            border-color: #ced4da !important;
+            padding: 0 12px !important;
+            border-top-left-radius: 4px !important;
+            border-bottom-left-radius: 4px !important;
+        }
+
+        .ant-input {
+            height: 40px !important;
+            border-color: #ced4da !important;
+            border-top-right-radius: 4px !important;
+            border-bottom-right-radius: 4px !important;
+            font-size: 14px !important;
+
+            &:focus,
+            &:hover {
+                border-color: $colorGlobal !important;
+                box-shadow: none !important;
+            }
+        }
+    }
+
+    // Select có addon icon bên trái
+    .modal-select-group {
+        .select-addon {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-right: none;
+            padding: 0 12px;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .modal-custom-select {
+            .ant-select-selector {
+                height: 40px !important;
+                border-color: #ced4da !important;
+                border-top-left-radius: 0 !important;
+                border-bottom-left-radius: 0 !important;
+                border-top-right-radius: 4px !important;
+                border-bottom-right-radius: 4px !important;
+                display: flex;
+                align-items: center;
+                font-size: 14px !important;
+                box-shadow: none !important;
+            }
+
+            &:hover .ant-select-selector,
+            &.ant-select-focused .ant-select-selector {
+                border-color: $colorGlobal !important;
+            }
+        }
+    }
+
+    // Nút "Chọn tệp" upload ảnh giống input file chuẩn
+    .custom-file-upload {
+        .file-btn {
+            background-color: #efefef;
+            border: 1px solid #767676;
+            border-radius: 3px;
+            padding: 3px 8px;
+            font-size: 13px;
+            color: $colorText;
+
+            &:hover {
+                background-color: #e5e5e5;
+            }
+        }
+    }
+
+    // Textarea mô tả khóa học không viền (nằm gọn trong khung)
+    .course-desc-textarea {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 14px 16px !important;
+        font-size: 14px !important;
+        resize: vertical;
+    }
+
+    .btn-modal-primary {
+        background-color: #65ab99;
+        color: $colorWhite;
+        border: none;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: $colorGlobal;
+        }
+    }
+
+    .btn-modal-danger {
+        background-color: #c83e3e;
+        color: $colorWhite;
+        border: none;
+        padding: 9px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.25s ease;
+
+        &:hover {
+            background-color: #b91c1c;
+        }
+    }
+}
+
+// Ô tìm kiếm học viên trong Modal Ghi danh khóa học
+.enroll-student-search {
+    width: 100%;
+    max-width: 280px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 13px;
+    color: $colorText;
+    outline: none;
+
+    &::placeholder {
+        color: #8c8c8c;
+    }
+
+    &:focus {
+        border-color: $colorGlobal;
+    }
+}

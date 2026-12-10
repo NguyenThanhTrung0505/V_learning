@@ -13,6 +13,8 @@ import AboutPage from "./pages/AboutPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import SearchPage from "./pages/SearchPage";
 import ProfilePage from "./pages/ProfilePage";
+import AdminUserPage from "./pages/AdminUserPage";
+import AdminCoursePage from "./pages/AdminCoursePage";
 
 function App() {
     return (
@@ -42,6 +44,14 @@ function App() {
                 <Route path="/tim-kiem/:keyword" element={<SearchPage />} />
                 <Route path="/thong-tin-ca-nhan" element={<ProfilePage />} />
             </Route>
+            <Route
+                path="/admin/quan-ly-nguoi-dung"
+                element={<AdminUserPage />}
+            />
+            <Route
+                path="/admin/quan-ly-khoa-hoc"
+                element={<AdminCoursePage />}
+            />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
