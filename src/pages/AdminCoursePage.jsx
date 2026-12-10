@@ -18,9 +18,9 @@ import { useAuthStore } from "../stores/useAuthStore";
 import courseApi from "../services/courseApi";
 import userApi from "../services/userApi";
 import { toast } from "react-toastify";
-
+import instructor1 from "../assets/images/instrutor5.2e4bd1e6.jpg";
 const IMAGES = {
-    adminAvatar: null,
+    adminAvatar: instructor1,
     defaultCourseImg: null,
     reactPlaceholder: null,
 };

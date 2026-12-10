@@ -12,8 +12,9 @@ import {
     faCaretDown,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuthStore } from "../stores/useAuthStore";
+import instructor1 from "../assets/images/instrutor5.2e4bd1e6.jpg";
 
-const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
+const AdminHeaderUser = ({ avatarSrc = instructor1, onUpdated }) => {
     const navigate = useNavigate();
     const authUser = useAuthStore((state) => state.user);
     const logout = useAuthStore((state) => state.logout);
@@ -93,7 +94,7 @@ const AdminHeaderUser = ({ avatarSrc = null, onUpdated }) => {
                     </span>
                     <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 border border-gray-300">
                         <img
-                            src={currentAdmin.avatar || null}
+                            src={currentAdmin.avatar || instructor1}
                             alt="Admin Avatar"
                             className="w-full h-full object-cover"
                         />
